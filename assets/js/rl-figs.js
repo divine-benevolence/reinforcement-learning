@@ -859,6 +859,55 @@
     }, 'Click a block. This loop, run long enough on hard problems, is what taught models such as DeepSeek-R1 to reason at length.');
   };
 
+  // ============================================================== Ch 17: sharpening versus reach; loss aggregation
+  F.passk = function (el) {
+    var gain = 2, shift = 3, KS = [1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024];
+    var c = ctl(el, '<label>RL stretches log-odds × <output class="o-g"></output> <input type="range" min="0.5" max="3" step="0.25" value="2" data-r="g"></label>' +
+      '<label>and shifts them by <output class="o-b"></output> <input type="range" min="-1" max="4" step="0.5" value="3" data-r="b"></label>' +
+      '<button class="lb" data-p="sharp">sharpen</button><button class="lb" data-p="shift">genuine gain</button>');
+    var box = document.createElement('div'); el.insertBefore(box, c);
+    function draw() {
+      var W = 660, H = 250, P = plot(54, 16, 560, 190, [0, 10], [0, 1]), s = P.axes, b = [], q = [];
+      KS.forEach(function (k, i) { b.push([P.x(i), P.y(C.passAtK(1, 0, k))]); q.push([P.x(i), P.y(C.passAtK(gain, shift, k))]); s += t(P.x(i), 222, String(k), 'sm mid'); });
+      [0, 0.25, 0.5, 0.75, 1].forEach(function (v) { s += t(46, P.y(v) + 4, v.toFixed(2), 'sm end'); });
+      s += '<path class="curve2" d="' + poly(b) + '"/><path class="curve" d="' + poly(q) + '"/>';
+      var x = C.passCross(gain, shift, 1024);
+      if (x) { var xi = Math.log(x) / Math.LN2; s += p('M' + P.x(xi) + ' 16 V206', 'ac dash') + t(P.x(xi) + 4, 30, 'base overtakes at k = ' + x, 'sm acc'); }
+      var y0b = P.y(C.passAtK(1, 0, 1)), y0r = P.y(C.passAtK(gain, shift, 1)), up = y0r < y0b;
+      s += t(334, 244, 'k = number of samples per question (log scale) →', 'sm mid') + t(62, y0r + (up ? -8 : 16), 'after RL', 'sm acc') + t(62, y0b + (up ? 16 : -8), 'base', 'sm t1');
+      box.innerHTML = svg(W, H, s, 'pass@k of a base model and an RL-tuned model');
+      c.querySelector('.o-g').textContent = gain; c.querySelector('.o-b').textContent = (shift >= 0 ? '+' : '−') + Math.abs(shift);
+      note(el, 'pass@1: base ' + C.passAtK(1, 0, 1).toFixed(3) + ' → after RL ' + C.passAtK(gain, shift, 1).toFixed(3) + '. pass@1024: base ' + C.passAtK(1, 0, 1024).toFixed(3) + ' → after RL ' + C.passAtK(gain, shift, 1024).toFixed(3) + '. ' +
+        (x ? '<b>Sharpening</b>: RL made the questions it could already solve more reliable, and gave up on the hardest ones — so with enough samples the base model solves more.' : '<b>No crossover</b>: every question got easier, so RL wins at every k. This is what “RL taught the model something new” looks like on a pass@k plot.'));
+    }
+    c.addEventListener('input', function (e) { var k = e.target.getAttribute('data-r'); if (k === 'g') gain = +e.target.value; if (k === 'b') shift = +e.target.value; draw(); });
+    c.addEventListener('click', function (e) { var m = e.target.getAttribute('data-p'); if (!m) return; gain = m === 'sharp' ? 2 : 1; shift = m === 'sharp' ? 3 : 1; c.querySelector('[data-r=g]').value = gain; c.querySelector('[data-r=b]').value = shift; draw(); });
+    draw();
+  };
+  F.lossagg = function (el) {
+    var L = [50, 500, 50, 500], A = [0.5, 0.5, -0.5, -0.5], names = ['right · short', 'right · long', 'wrong · short', 'wrong · long'], mode = 'sample';
+    var c = ctl(el, '<button class="lb" data-m="sample">sample mean (GRPO)</button><button class="lb" data-m="token">token mean (DAPO)</button><button class="lb" data-m="const">constant (Dr. GRPO)</button>');
+    var box = document.createElement('div'); el.insertBefore(box, c);
+    function draw() {
+      var w = C.aggWeights(L, A, mode, 1024), mx = 2.5e-3, s = '', W = 660, H = 232;
+      s += t(260, 16, 'gradient weight on each token', 'sm mid') + t(540, 16, 'total weight on the answer', 'sm mid');
+      names.forEach(function (n, i) {
+        var y = 30 + i * 46, tok = w[i] / mx * 100, tot = w[i] * L[i] / 0.25 * 100;
+        s += t(10, y + 20, n, 'h') + t(10, y + 34, L[i] + ' tokens', 'sm');
+        s += p('M260 ' + (y + 2) + ' V' + (y + 38), 'ln2') + r(tok >= 0 ? 260 : 260 + tok, y + 10, Math.abs(tok), 18, w[i] > 0 ? 'k3' : 'k5', 3);
+        s += p('M540 ' + (y + 2) + ' V' + (y + 38), 'ln2') + r(tot >= 0 ? 540 : 540 + tot, y + 10, Math.abs(tot), 18, w[i] > 0 ? 'k3' : 'k5', 3);
+      });
+      s += t(330, 222, 'one group: two right and two wrong answers, advantages ±0.5', 'sm mid');
+      box.innerHTML = svg(W, H, s, 'Per-token and per-answer gradient weights under three loss aggregations');
+      c.querySelectorAll('.lb').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-m') === mode); });
+      note(el, mode === 'sample' ? '<b>Sample mean</b>: every answer gets the same total weight, so each token of a long answer counts 10× less. A long <i>wrong</i> answer is punished 10× more gently per token than a short one — the length bias.' :
+        mode === 'token' ? '<b>Token mean</b>: every token in the batch counts the same, so long answers carry weight in proportion to their length. Long wrong answers are no longer let off lightly.' :
+        '<b>Constant normaliser</b>: divide by a fixed token budget. Per-token weights are equal and do not depend on what else is in the batch, which keeps the gradient unbiased up to a constant.');
+    }
+    c.addEventListener('click', function (e) { var m = e.target.getAttribute('data-m'); if (m) { mode = m; draw(); } });
+    draw();
+  };
+
   // ============================================================== Ch 18: the hands-on recipe
   F.ptrecipe = function (el) {
     var W = 680, H = 240, s = '';

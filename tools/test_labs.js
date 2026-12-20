@@ -96,6 +96,21 @@ near('DPO loss at the start is ln 2', C.dpoLoss(0.1, 0, 0).loss, Math.log(2), 1e
   near('RLOO correct = 1 − 2/7 = 0.714', l[0], 0.7143, 1e-4);
   ok('all-correct group gives zero advantage (no learning signal)', C.groupAdvantages([1, 1, 1, 1], 'grpo').every((x) => x === 0)); }
 
+// Chapter 17 — sharpening versus reach; loss aggregation
+near('base pass@1 0.305', C.passAtK(1, 0, 1), 0.305, 0.0005);
+near('base pass@1024 0.975', C.passAtK(1, 0, 1024), 0.975, 0.0005);
+near('sharpened (gain 2, shift +3) pass@1 0.450', C.passAtK(2, 3, 1), 0.450, 0.0005);
+near('sharpened pass@1024 0.824', C.passAtK(2, 3, 1024), 0.824, 0.0005);
+near('shifted (gain 1, shift +1) pass@64 0.857', C.passAtK(1, 1, 64), 0.857, 0.0005);
+ok('sharpened model is overtaken by the base at k = 13', C.passCross(2, 3) === 13, C.passCross(2, 3));
+ok('gain 1.5, shift +2 is overtaken at k = 34', C.passCross(1.5, 2) === 34, C.passCross(1.5, 2));
+ok('a pure shift is never overtaken', C.passCross(1, 1, 2000) === null);
+{ const L = [50, 500, 50, 500], A = [0.5, 0.5, -0.5, -0.5];
+  near('sample-mean: short answer token weight 2.5e-3', C.aggWeights(L, A, 'sample')[0], 2.5e-3, 1e-12);
+  near('sample-mean: long wrong answer token weight −2.5e-4', C.aggWeights(L, A, 'sample')[3], -2.5e-4, 1e-12);
+  near('token-mean: every token 0.5/1100', C.aggWeights(L, A, 'token')[1], 0.5 / 1100, 1e-12);
+  near('constant: 0.5/(4·1024)', C.aggWeights(L, A, 'const', 1024)[2], -0.5 / 4096, 1e-12); }
+
 // Step 20 — toy HAQ: RL bit-width search beats uniform 4-bit at the same budget
 { const opt = C.bitOptimum(4), u4 = C.bitEval([4, 4, 4, 4, 4, 4, 4], 4), r = C.bitSearch(4, 250, 9);
   near('uniform 4-bit accuracy 71.0', u4.acc, 71.0, 0.01);

@@ -328,6 +328,29 @@
     return rewards.map(function (r) { return sd > 0 ? (r - m) / (sd + 1e-4) : 0; });
   };
 
+  // ------------------------------------------------ Chapter 17: sharpening versus reach (pass@k), loss aggregation
+  // 1,000 questions spread evenly in log-odds from −7 (p ≈ 0.0009) to +3 (p ≈ 0.95) for the base model.
+  // A model of RL's effect on each question: logit' = gain · logit + shift.
+  C.PASSK_Z = (function () { var z = []; for (var i = 0; i < 1000; i++) z.push(-7 + 10 * i / 999); return z; })();
+  C.passAtK = function (gain, shift, k) {
+    var s = 0, z = C.PASSK_Z;
+    for (var i = 0; i < z.length; i++) { var pr = C.sigmoid(gain * z[i] + shift); s += 1 - Math.pow(1 - pr, k); }
+    return s / z.length;
+  };
+  C.passCross = function (gain, shift, kmax) {   // smallest k at which the base model overtakes, or null
+    for (var k = 1; k <= (kmax || 4096); k++) if (C.passAtK(gain, shift, k) < C.passAtK(1, 0, k)) return k;
+    return null;
+  };
+  // Per-token gradient weight of each answer under three ways of averaging the GRPO loss.
+  C.aggWeights = function (lengths, adv, scheme, lmax) {
+    var G = lengths.length, tot = lengths.reduce(function (a, b) { return a + b; }, 0);
+    return adv.map(function (a, i) {
+      if (scheme === 'sample') return a / (G * lengths[i]);
+      if (scheme === 'token') return a / tot;
+      return a / (G * (lmax || 1024));
+    });
+  };
+
   // ------------------------------------------------ Step 20: an RL agent picks per-layer bit-widths (a toy HAQ)
   // Layers of a small CNN: parameter count (thousands) and a sensitivity (how much accuracy each lost bit costs).
   C.BIT_LAYERS = [
