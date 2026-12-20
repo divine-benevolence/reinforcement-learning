@@ -56,7 +56,7 @@
   S.push({ act: 0, title: 'A learner that is never told the right answer', scale: 'supervised learning vs RL', draw: function () {
     var s = '';
     s += G(R(20, 20, 290, 300, 'bk', 12) + T(165, 48, 'what you do every day', 'h mid') + box(50, 80, 90, 70, 'image', '', 'k1') + A(140, 115, 180, 115) + box(182, 90, 100, 50, 'CNN', 'predicts “dog”', 'k6') + box(182, 190, 100, 50, 'label: “cat”', 'the right answer', 'k2') + A(232, 188, 232, 142, 'ac') + T(165, 280, 'error tells you exactly what to fix', 'sm mid'), 0);
-    s += G(R(330, 20, 290, 300, 'bk', 12) + T(475, 48, 'reinforcement learning', 'h mid acc') + box(360, 80, 100, 70, 'situation', '', 'k1') + A(460, 115, 490, 115) + box(492, 90, 110, 50, 'agent acts', 'turns left', 'k6') + box(492, 190, 110, 50, 'score: +3', 'no right answer given', 'acb') + A(547, 188, 547, 142, 'ac') + T(475, 280, 'was turning right better? try it to find out', 'sm mid'), 0.6);
+    s += G(R(330, 20, 290, 300, 'bk', 12) + T(475, 48, 'reinforcement learning', 'h mid acc') + box(360, 80, 100, 70, 'situation', '', 'k1') + A(460, 115, 490, 115) + box(492, 90, 110, 50, 'agent acts', 'turns left', 'k6') + box(492, 190, 110, 50, 'score: +3', 'no right answer', 'acb') + A(547, 188, 547, 142, 'ac') + T(475, 280, 'was turning right better? try it to find out', 'sm mid'), 0.6);
     s += G(T(320, 360, 'A label says what you should have done. A reward only grades what you did.', 'ui mid'), 1.4);
     s += G(T(320, 386, 'Everything hard about RL — and everything beautiful — follows from that one difference.', 'ui mid acc'), 2.0);
     return s;
@@ -74,7 +74,7 @@
   } });
   S.push({ act: 0, title: 'A state, an action, a reward — again and again: an episode', scale: 'states · episodes · the MDP', draw: function () {
     var s = '', seq = [['S₀', 'k1'], ['A₀', 'k6'], ['R₁', 'acb'], ['S₁', 'k1'], ['A₁', 'k6'], ['R₂', 'acb'], ['S₂', 'k1'], ['…', 'bx'], ['S_T', 'k3']], x = 24;
-    seq.forEach(function (q, i) { var w = q[0] === '…' ? 32 : 54; s += G(R(x, 40, w, 44, q[1], 8) + T(x + w / 2, 67, q[0], 'h mid'), i * 0.12); if (i < seq.length - 1) s += G(A(x + w + 2, 62, x + w + 12, 62), i * 0.12); x += w + 15; });
+    seq.forEach(function (q, i) { var w = q[0] === '…' ? 32 : 54, lab = q[0] === 'S_T' ? '<text x="' + (x + w / 2) + '" y="67" class="h mid">S<tspan baseline-shift="sub" font-size="72%">T</tspan></text>' : T(x + w / 2, 67, q[0], 'h mid'); s += G(R(x, 40, w, 44, q[1], 8) + lab, i * 0.12); if (i < seq.length - 1) s += G(A(x + w + 2, 62, x + w + 12, 62), i * 0.12); x += w + 15; });
     s += G(grid(150, 120, 48, { trail: BEST.slice(0, 7), agent: BEST[6] }), 1.2);
     s += G(T(320, 384, 'the state should hold everything that matters for what comes next (the Markov property)', 'sm mid'), 1.8);
     s += G(T(320, 404, 'states + actions + transition probabilities + rewards = a Markov decision process (MDP)', 'sm mid acc'), 2.2);
@@ -153,7 +153,17 @@
     var s = '';
     s += G(T(160, 40, '7 × 5 gridworld', 'h mid') + T(160, 58, '35 states: a table is fine', 'sm mid') + grid(40, 70, 34, { V: VI.V }), 0);
     s += G(T(480, 40, 'an Atari screen', 'h mid') + T(480, 58, '84 × 84 × 4 pixels, 256 levels each', 'sm mid') + R(390, 70, 180, 170, 'bk', 6), 0.6);
-    for (var i = 0; i < 6; i++) s += G(R(400 + (i % 3) * 56, 80 + Math.floor(i / 3) * 80, 50, 70, 'k1', 3), 0.7 + i * 0.05);
+    // a stack of four frames; the front one as pixels: bricks, a ball, a paddle and sensor noise
+    for (var f = 3; f >= 1; f--) s += G(R(402 + f * 6, 96 - f * 6, 140, 140, 'k1', 2), 0.7 + (3 - f) * 0.06);
+    var px = '';
+    for (var r = 0; r < 14; r++) for (var c = 0; c < 14; c++) {
+      var col = '--ink', op = 0.04 + ((r * 7 + c * 13 + r * c * 3) % 9) * 0.012;
+      if (r >= 2 && r <= 4) { col = ['--c5', '--c4', '--c3'][r - 2]; op = 0.6; }
+      else if (r === 12 && c >= 5 && c <= 8) { col = '--acc'; op = 0.9; }
+      else if (r === 8 && c === 9) { op = 0.85; }
+      px += '<rect x="' + (402 + c * 10) + '" y="' + (96 + r * 10) + '" width="10" height="10" style="fill:var(' + col + ');fill-opacity:' + op.toFixed(2) + '"/>';
+    }
+    s += G(R(400, 94, 144, 144, 'bx', 2) + px, 0.9);
     s += G(T(320, 290, 'More possible screens than atoms in the universe — you will never see the same one twice.', 'ui mid'), 1.2);
     s += G(T(320, 314, 'So replace the table with a function Q(s, a; w): a neural network that generalises.', 'ui mid'), 1.5);
     s += G(T(320, 350, 'Price: the network chases a target it is itself producing. It can blow up (the deadly triad).', 'ui mid acc'), 1.9);
@@ -162,7 +172,7 @@
   S.push({ act: 2, title: 'DQN: a CNN learns to play Atari from pixels', scale: 'Mnih et al., 2015 · 49 games', draw: function () {
     var L = [['4×84×84', 'frames', 'k1', 90], ['32×20×20', 'conv 8×8/4', 'k6', 76], ['64×9×9', 'conv 4×4/2', 'k6', 64], ['64×7×7', 'conv 3×3/1', 'k6', 54], ['512', 'fc', 'k2', 90], ['18', 'Q-values', 'k3', 46]], s = '';
     L.forEach(function (l, i) { var x = 20 + i * 104; s += G(R(x, 130 - l[3] / 2, 86, l[3], l[2], 6) + T(x + 43, 134, l[0], 'h mid') + T(x + 43, 200, l[1], 'sm mid'), i * 0.15); if (i < 5) s += G(A(x + 87, 130, x + 101, 130), i * 0.15); });
-    s += G(box(60, 240, 200, 56, 'replay buffer', '1M past transitions, sampled at random', 'k2'), 1.2) + G(box(380, 240, 200, 56, 'target network', 'a frozen copy computes the targets', 'k1'), 1.5);
+    s += G(box(60, 240, 200, 56, 'replay buffer', '1M past steps, sampled at random', 'k2'), 1.2) + G(box(380, 240, 200, 56, 'target network', 'a frozen copy computes the targets', 'k1'), 1.5);
     s += G(T(320, 340, 'A convolutional network you would recognise — 1.7 M parameters, no pooling —', 'ui mid'), 1.9);
     s += G(T(320, 364, 'plus two tricks that keep the moving target from shaking learning apart.', 'ui mid acc'), 2.2);
     return s;
@@ -172,7 +182,7 @@
     nm.forEach(function (n, i) {
       var y = 60 + i * 70;
       s += G(T(40, y + 22, n, 'h') + R(110, y, 200 * before[i], 34, 'k1', 4) + T(116 + 200 * before[i], y + 22, Math.round(before[i] * 100) + '%', 'sm'), i * 0.15);
-      s += G(T(380, y + 22, 'return ' + G0[i], 'sm') + A(450, y + 17, 474, y + 17, G0[i] > b ? 'ac' : 'ln') + R(480, y, 150 * after[i] / 0.6, 34, G0[i] > b ? 'k3' : 'k5', 4) + T(486 + 150 * after[i] / 0.6, y + 22, Math.round(after[i] * 100) + '%', 'sm'), 0.8 + i * 0.2);
+      s += G(T(380, y + 22, 'return ' + G0[i], 'sm') + A(450, y + 17, 474, y + 17, G0[i] > b ? 'ac' : 'ln') + R(480, y, 125 * after[i] / 0.6, 34, G0[i] > b ? 'k3' : 'k5', 4) + T(486 + 125 * after[i] / 0.6, y + 22, Math.round(after[i] * 100) + '%', 'sm'), 0.8 + i * 0.2);
     });
     s += G(T(320, 300, 'Try actions, see the returns, and make better-than-average actions more likely.', 'ui mid'), 1.6);
     s += G(T(320, 324, '∇J ≈ Σ ∇log π(a|s) · (return − baseline)', 'code mid'), 1.9);
@@ -185,7 +195,7 @@
     s += G(box(380, 60, 150, 70, 'actor', 'π(a|s): what to do', 'k3') + A(320, 165, 378, 100), 0.5);
     s += G(box(380, 240, 150, 70, 'critic', 'V(s): how good is this?', 'k2') + A(320, 205, 378, 270), 0.7);
     s += G(A(150, 185, 188, 185), 0.2);
-    s += G(P('M530 275 C 620 230, 620 140, 530 100', 'ac') + T(598, 190, 'advantage', 'sm acc'), 1.1);
+    s += G(P('M530 275 C 620 230, 620 140, 530 100', 'ac') + T(588, 190, 'advantage', 'sm end acc'), 1.1);
     s += G(T(320, 360, 'The critic’s estimate replaces the noisy full return as the baseline.', 'ui mid'), 1.5);
     s += G(T(320, 384, 'GAE blends one-step and many-step estimates with a single knob, λ.', 'ui mid acc'), 1.8);
     return s;
@@ -195,7 +205,7 @@
     for (var i = 0; i <= 140; i++) { var r = 0.3 + i / 100; pts.push([x(r), y(C.ppoClip(r, 1, 0.2).obj)]); un.push([x(r), y(r)]); }
     s += G(R(x(0.8), 50, x(1.2) - x(0.8), 200, 'bk', 0) + P('M80 50 V250 H520', 'axis') + T(x(1), 270, 'ratio π_new / π_old = 1', 'sm mid'), 0);
     s += G('<path class="curve2 dash" d="' + poly(un) + '"/>', 0.4) + G('<path class="curve" style="stroke-width:3.5" d="' + poly(pts) + '"/>', 0.8);
-    s += G(T(x(1.55), y(1.2) - 10, 'flat: stop pushing', 'sm mid acc'), 1.2);
+    s += G(T(x(1.5), y(1.2) + 24, 'flat: stop pushing', 'sm mid acc'), 1.2);
     s += G(T(320, 320, 'Reuse each batch of experience for several gradient steps — but clip the objective', 'ui mid'), 1.5);
     s += G(T(320, 344, 'so the new policy cannot wander far from the one that collected the data.', 'ui mid'), 1.7);
     s += G(T(320, 380, 'PPO trains legged robots, game agents and — with a KL leash — ChatGPT-style models.', 'ui mid acc'), 2.1);
@@ -228,7 +238,7 @@
     var s = '';
     function q(x, y, k, t1, t2, d) { return G(R(x, y, 270, 120, k, 10) + T(x + 135, y + 40, t1, 'h mid') + T(x + 135, y + 64, t2, 'sm mid'), d); }
     s += q(40, 30, 'k6', 'online RL', 'trial and error with a reward', 0) + q(330, 30, 'k2', 'world model', 'learn the physics, practise in imagination', 0.4);
-    s += q(40, 170, 'k3', 'imitation', 'copy demonstrations (behaviour cloning)', 0.8) + q(330, 170, 'k1', 'offline RL', 'learn from a fixed log, trust only what it shows', 1.2);
+    s += q(40, 170, 'k3', 'imitation', 'copy demonstrations (behaviour cloning)', 0.8) + q(330, 170, 'k1', 'offline RL', 'learn from a fixed log, no new trials', 1.2);
     s += G(T(320, 340, 'Real-world trials are slow, costly and sometimes dangerous, so robotics borrows', 'ui mid'), 1.6);
     s += G(T(320, 364, 'every other source of data it can. Hold on to “behaviour cloning” — it reappears in a moment as SFT.', 'ui mid acc'), 1.9);
     return s;
@@ -293,7 +303,7 @@
     return s;
   } });
   S.push({ act: 4, title: 'Job 2 · post-train a small language model with RL', scale: 'chapter 18 · one GPU', draw: function () {
-    var s = '', st = [['Qwen2.5-0.5B-Instruct', 'or any small instruct model', 'k1'], ['SFT (optional)', 'LoRA, teach the format', 'k2'], ['GRPO', 'reward = correct + format', 'k3'], ['evaluate', 'held-out accuracy, seeds', 'acb']];
+    var s = '', st = [['Qwen2.5-0.5B-Instruct', 'any small instruct model', 'k1'], ['SFT (optional)', 'LoRA, teach the format', 'k2'], ['GRPO', 'reward: correct + format', 'k3'], ['evaluate', 'held-out accuracy, seeds', 'acb']];
     st.forEach(function (q, i) { var x = 14 + i * 156; s += G(box(x, 60, 144, 74, q[0], q[1], q[2]), i * 0.3); if (i < 3) s += G(A(x + 145, 97, x + 154, 97), i * 0.3); });
     s += G(R(60, 170, 520, 112, 'bk', 10) + T(80, 196, 'from trl import GRPOConfig, GRPOTrainer', 'code') + T(80, 218, 'def correct(completions, answer, **kw): ...', 'code') + T(80, 240, 'trainer = GRPOTrainer(model, reward_funcs=[correct, fmt], ...)', 'code') + T(80, 262, 'trainer.train()', 'code'), 1.3);
     s += G(T(320, 320, 'The whole loop is: sample a group of answers, grade them, push up the good ones,', 'ui mid'), 1.9);
@@ -326,6 +336,14 @@
     });
   }
   if (legend) legend.innerHTML = ACTS.map(function (a, i) { return '<span data-a="' + i + '">' + a + '</span>'; }).join('');
+  // on a phone the 640-wide frame is drawn at about half size: crop it to what the scene actually draws
+  function fit(svg) {
+    try {
+      var b = svg.getBBox(), m = 10, x0 = Math.max(0, b.x - m), y0 = Math.max(0, b.y - m),
+        x1 = Math.min(640, b.x + b.width + m), y1 = Math.min(420, b.y + b.height + m);
+      if (x1 - x0 > 100 && y1 - y0 > 60) svg.setAttribute('viewBox', [x0, y0, x1 - x0, y1 - y0].map(Math.round).join(' '));
+    } catch (e) {}
+  }
   function show(i) {
     if (i === cur || !S[i]) return;
     var sc = S[i], back = i < cur;
@@ -335,6 +353,7 @@
     layer.className = 'sc-layer ' + (back ? 'zout' : 'zside');
     layer.innerHTML = '<svg class="fg sc-fg" viewBox="0 0 640 420" role="img" aria-label="' + esc(sc.title) + '">' + sc.draw() + '</svg>';
     view.appendChild(layer);
+    if (window.innerWidth <= 900 && !sc.run) fit(layer.querySelector('svg'));   // live scenes grow as they run: keep their full frame
     if (sc.run && !reduce) stop = sc.run(layer.querySelector('svg'));
     void layer.offsetWidth;
     layer.classList.remove('zin', 'zout', 'zside');

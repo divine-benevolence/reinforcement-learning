@@ -76,6 +76,7 @@ import gymnasium as gym
 
 env = gym.make("CartPole-v1")
 obs, info = env.reset(seed=0)
+env.action_space.seed(0)                     # make the random actions repeatable too
 print("first observation:", obs.round(3))   # cart position, cart velocity, pole angle, pole angular velocity
 print("actions:", env.action_space, "| observations:", env.observation_space.shape)
 

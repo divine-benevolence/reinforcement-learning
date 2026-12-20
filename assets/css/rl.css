@@ -974,7 +974,8 @@ details.check > p:last-child { padding-bottom: .8rem; }
 .sc-noscript { padding: 1rem; font-size: .85rem; color: var(--ink-3); }
 @media (max-width: 900px) {
   .scrolly { grid-template-columns: minmax(0, 1fr); gap: 0; }
-  .sc-stage { grid-column: 1; grid-row: 1; top: var(--bar-h); height: 50vh; z-index: 20; border-radius: 0 0 14px 14px; margin: 0 -1rem; padding: .5rem .7rem .55rem; }
+  .sc-stage { grid-column: 1; grid-row: 1; top: var(--bar-h); height: 50vh; z-index: 20; border-radius: 0 0 14px 14px; margin: 0 -1rem; padding: .5rem .45rem .55rem; }
+  .sc-layer { padding: .2rem; }
   .sc-steps { grid-column: 1; grid-row: 2; padding: 6vh 0 30vh; position: relative; z-index: 10; }
   .sc-step { min-height: 62vh; align-items: flex-start; }
   .sc-step:first-of-type { min-height: 40vh; }
