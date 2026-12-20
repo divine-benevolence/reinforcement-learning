@@ -1,0 +1,11 @@
+{%- comment -%} Top of a field-guide chapter: the pathway steps that teach its ideas from scratch, in order. {%- endcomment -%}
+{%- assign pfile = page.name | remove: ".md" -%}
+<aside class="prereq" aria-label="Learn it first on the pathway">
+<span class="pq-k">reference chapter · learn it first on the pathway</span>
+<p>This chapter is written for revision: it uses its vocabulary freely. If a word is new, the pathway introduces every idea here from scratch and in order — start at <a href="big_picture.html">the Big Picture</a> or go straight to the steps this chapter builds on:</p>
+<div class="pq-steps">
+{%- for s in site.data.pathway.steps -%}{%- if s.revise contains pfile -%}
+<a href="{{ s.file }}.html"><span class="pq-n">{% if s.n == 0 %}▶{% else %}{{ s.n }}{% endif %}</span><b>{{ s.short }}</b><span>{{ s.q }}</span></a>
+{%- endif -%}{%- endfor -%}
+</div>
+</aside>

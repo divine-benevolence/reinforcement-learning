@@ -1,0 +1,38 @@
+# Companion guides by the same author. A chapter lists the ones it relates to in front matter:
+#   related:
+#     - { id: training-pref, why: "One sentence on what the reader will find there." }
+training:         { name: "Training 101 — How Networks Learn", url: "https://divine-benevolence.github.io/training/", site: true, about: "The training loop, optimizers, CNNs end to end, parallelism and the LLM lifecycle" }
+training-loss:    { name: "Training · Loss Functions",      url: "https://divine-benevolence.github.io/training/03_loss_functions.html", site: true, about: "Cross-entropy, regression losses and what each one asks of the model" }
+training-optim:   { name: "Training · Optimizers",          url: "https://divine-benevolence.github.io/training/04_optimizers.html", site: true, about: "SGD, momentum, Adam and AdamW, schedules" }
+training-cnn:     { name: "Training · A CNN, End to End",   url: "https://divine-benevolence.github.io/training/09_cnn_end_to_end.html", site: true, about: "Training a convolutional network from data loading to evaluation" }
+training-sft:     { name: "Training · Supervised Fine-Tuning", url: "https://divine-benevolence.github.io/training/27_supervised_fine_tuning.html", site: true, about: "Chat templates, masking and SFT recipes" }
+training-peft:    { name: "Training · Parameter-Efficient Fine-Tuning", url: "https://divine-benevolence.github.io/training/28_peft.html", site: true, about: "LoRA, QLoRA and adapters in practice" }
+training-pref:    { name: "Training · Preference Optimization", url: "https://divine-benevolence.github.io/training/29_preference_optimization.html", site: true, about: "RLHF, DPO and their variants from the training side" }
+training-rl:      { name: "Training · RL for Reasoning",    url: "https://divine-benevolence.github.io/training/30_rl_for_reasoning.html", site: true, about: "GRPO, RLVR and reasoning recipes at scale" }
+langmod:          { name: "Language Modelling",             url: "https://divine-benevolence.github.io/language-modelling/", site: true, about: "Transformers, pre-training, alignment, inference and serving" }
+langmod-pretrain: { name: "LM · Pre-training at Scale",     url: "https://divine-benevolence.github.io/language-modelling/10_pretraining_at_scale.html", site: true, about: "Data, compute and the base model" }
+langmod-align:    { name: "LM · Alignment: RLHF and Beyond", url: "https://divine-benevolence.github.io/language-modelling/15_alignment_rlhf_and_beyond.html", site: true, about: "The alignment stage of the LLM pipeline" }
+langmod-sampling: { name: "LM · Inference & Sampling",      url: "https://divine-benevolence.github.io/language-modelling/16_inference_and_sampling.html", site: true, about: "Temperature, top-p and decoding — the policy’s sampler" }
+langmod-reason:   { name: "LM · Reasoning Models",          url: "https://divine-benevolence.github.io/language-modelling/35_reasoning_models.html", site: true, about: "Chain of thought, o1-style and R1-style models" }
+langmod-hf:       { name: "LM · The Hugging Face Ecosystem", url: "https://divine-benevolence.github.io/language-modelling/28_huggingface_ecosystem.html", site: true, about: "Hub, datasets, transformers, TRL and PEFT" }
+langmod-eval:     { name: "LM · Evaluation & Benchmarks",   url: "https://divine-benevolence.github.io/language-modelling/30_evaluation_and_benchmarks.html", site: true, about: "How LLMs are measured" }
+langmod-agents:   { name: "LM · Agents & Tool Use",         url: "https://divine-benevolence.github.io/language-modelling/37_agents_and_tool_use.html", site: true, about: "Multi-step LLM agents — where multi-turn RL is heading" }
+langmod-lora:     { name: "LM · PEFT, LoRA & Variants",     url: "https://divine-benevolence.github.io/language-modelling/14_peft_lora_and_variants.html", site: true, about: "Low-rank adaptation in depth" }
+model-optimization: { name: "Model Optimization — The Field Atlas", url: "https://divine-benevolence.github.io/model-optimization/", site: true, about: "99 techniques for smaller, faster, cheaper networks" }
+mo-mixed:         { name: "Model Optimization · Mixed Precision & Sensitivity", url: "https://divine-benevolence.github.io/model-optimization/09_mixed_precision.html", site: true, about: "Per-layer precision choices — the search RL agents automate" }
+mo-distill:       { name: "Model Optimization · Knowledge Distillation", url: "https://divine-benevolence.github.io/model-optimization/11_distillation.html", site: true, about: "Teacher–student training and QAD" }
+mo-lora:          { name: "Model Optimization · LoRA, QLoRA & Variants", url: "https://divine-benevolence.github.io/model-optimization/12_lora_peft.html", site: true, about: "Adapters and their memory cost" }
+quantization:     { name: "Quantization — The Deep Guide",  url: "https://divine-benevolence.github.io/quantization/", site: true, about: "Every quantization method from first principles" }
+quant-mixed:      { name: "Quantization · Mixed Precision & Bit Search", url: "https://divine-benevolence.github.io/quantization/14_mixed_precision_search.html", site: true, about: "Sensitivity, HAWQ and searched bit allocations" }
+quant-cnnqat:     { name: "Quantization · CNN QAT Recipes", url: "https://divine-benevolence.github.io/quantization/19_cnn_qat_practice.html", site: true, about: "Quantization-aware training for ConvNets" }
+object-detection: { name: "Object Detection",               url: "https://divine-benevolence.github.io/object-detection/", site: true, about: "Every detector paradigm, losses, assignment and metrics" }
+od-iou:           { name: "Object Detection · The IoU Family", url: "https://divine-benevolence.github.io/object-detection/03_iou_family.html", site: true, about: "IoU, GIoU, DIoU, CIoU — the rewards of visual RL" }
+od-metrics:       { name: "Object Detection · Metrics",     url: "https://divine-benevolence.github.io/object-detection/08_metrics.html", site: true, about: "AP and mAP, the non-differentiable targets" }
+vision:           { name: "Vision",                         url: "https://divine-benevolence.github.io/vision/", site: true, about: "Computer vision models and backbones" }
+agents:           { name: "Agents",                         url: "https://divine-benevolence.github.io/agents/", site: true, about: "LLM agents, tools and multi-step tasks" }
+evals:            { name: "Evals",                          url: "https://divine-benevolence.github.io/evals/", site: true, about: "Evaluating models properly" }
+machine-learning: { name: "Machine Learning — A Map of Statistical Learning", url: "https://divine-benevolence.github.io/machine-learning/", site: true, about: "The statistics underneath: bias–variance, resampling, the bootstrap" }
+ml-deep:          { name: "Machine Learning · Deep Learning", url: "https://divine-benevolence.github.io/machine-learning/10_deep_learning.html", site: true, about: "Networks, CNNs and fitting them" }
+math:             { name: "Math",                           url: "https://divine-benevolence.github.io/math/", site: true, about: "The probability and calculus underneath" }
+pytorch:          { name: "PyTorch Essentials",             url: "https://divine-benevolence.github.io/pytorch-essentials/", site: true, about: "Tensors, autograd and modules — the code the chapters use" }
+hardware:         { name: "Hardware Engineering",           url: "https://divine-benevolence.github.io/hardware/", site: true, about: "Chip design for ML engineers — the target of HAQ’s latency rewards" }

@@ -1,0 +1,16 @@
+{%- comment -%} Top of a pathway step: what it builds on (from earlier steps) and what it introduces. Drawn from _data/pathway.yml. {%- endcomment -%}
+{%- assign pfile = page.name | remove: ".md" -%}
+{%- assign st = site.data.pathway.steps | where: "file", pfile | first -%}
+{%- assign mine = st.concepts | map: "id" -%}
+{%- assign prior = "" -%}
+{%- for c in st.concepts -%}{%- for nd in c.needs -%}{%- unless mine contains nd -%}{%- assign prior = prior | append: nd | append: "," -%}{%- endunless -%}{%- endfor -%}{%- endfor -%}
+{%- assign prior = prior | split: "," | uniq -%}
+<div class="stepkit">
+<div class="sk-col sk-old"><span class="sk-h">Built on</span><span class="sk-sub">ideas from earlier steps that this one uses</span><div class="sk-chips">
+{%- for s in site.data.pathway.steps -%}{%- if s.n < st.n -%}{%- for c in s.concepts -%}{%- if prior contains c.id -%}{%- assign t = site.data.phrasebook.terms | where: "id", c.id | first -%}<a class="sk-chip w-{{ t.w }}" href="{{ s.file }}.html#c-{{ c.id }}" title="{{ t.means | escape }}"><span class="sk-s">{{ s.n }}</span>{{ t.term }}</a>{%- endif -%}{%- endfor -%}{%- endif -%}{%- endfor -%}
+{%- if prior.size == 0 -%}<span class="sk-none">Nothing. This is the first step: it starts from zero.</span>{%- endif -%}
+</div></div>
+<div class="sk-col sk-new"><span class="sk-h">New in this step</span><span class="sk-sub">{{ st.concepts | size }} ideas, each defined where it is highlighted<span class="sk-key"><i></i>must-know</span><span class="sk-wk"><i class="w-core"></i>shared <i class="w-act"></i>robots &amp; agents <i class="w-train"></i>training models</span></span><div class="sk-chips">
+{%- for c in st.concepts -%}{%- assign t = site.data.phrasebook.terms | where: "id", c.id | first -%}<a class="sk-chip new w-{{ t.w }}{% if c.core %} core{% endif %}" href="#c-{{ c.id }}" title="{{ t.means | escape }}">{{ t.term }}</a>{%- endfor -%}
+</div></div>
+</div>

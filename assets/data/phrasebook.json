@@ -1,0 +1,5 @@
+---
+layout: null
+permalink: /assets/data/phrasebook.json
+---
+{"edition": {{ site.edition | jsonify }}, "steps": { {%- for s in site.data.pathway.steps -%}{%- for c in s.concepts -%}"{{ c.id }}": ["{{ s.file }}", {{ s.n }}], {% endfor -%}{%- endfor -%}"": null }, "terms": {{ site.data.phrasebook.terms | jsonify }}}

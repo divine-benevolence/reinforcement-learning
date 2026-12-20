@@ -1,0 +1,124 @@
+title: "Reinforcement Learning — A Field Guide for ML Scientists"
+short_title: "Reinforcement Learning"
+description: "Reinforcement learning from zero, for people who already train models: a scroll-through big picture and a twenty-one-step pathway that introduce every idea in order, then a twenty-two-chapter field guide — MDPs, Bellman, bandits, TD and Q-learning, DQN with CNNs, policy gradients, actor-critic and PPO; robots, simulators and sim-to-real; LLM post-training with RLHF, DPO and GRPO and a hands-on recipe for a small model; and RL for computer vision, from CNN agents to training and compressing vision models with rewards. Live labs, runnable code and a phrasebook. Edition of December 2026."
+baseurl: "/reinforcement-learning"
+url: "https://divine-benevolence.github.io"
+repo: "https://github.com/divine-benevolence/reinforcement-learning"
+updated: "December 2026"
+edition: "December 2026"
+
+markdown: kramdown
+highlighter: rouge
+
+kramdown:
+  input: GFM
+  hard_wrap: false
+  syntax_highlighter: rouge
+  syntax_highlighter_opts:
+    css_class: "highlight"
+    span:
+      line_numbers: false
+    block:
+      line_numbers: false
+
+plugins:
+  - jekyll-relative-links
+  - jekyll-readme-index
+
+readme_index:
+  enabled: true
+  with_frontmatter: true
+
+relative_links:
+  enabled: true
+  collections: false
+
+include:
+  - README.md
+
+exclude:
+  - tools/
+  - Gemfile
+  - Gemfile.lock
+  - vendor/
+  - .github/
+  - PROMPT.md
+  - CLAUDE.md
+  - node_modules/
+
+# Navigation. Entries with url "" are part headers. The Pathway comes first: `step` marks a
+# pathway page (its concepts are listed in _data/pathway.yml) and `n` is drawn as S00..S21.
+# Field-guide chapters follow: `n` is the chapter number (drawn as a gridworld tile, Ch 01..Ch 22).
+# Letters mark wrap-up pages and instruments. The LAST entry is always "Sources & Further Reading" — see CLAUDE.md.
+navigation:
+  - { title: "Home", url: "/", n: "00" }
+  - { title: "Start here · See it whole", url: "" }
+  - { title: "The Big Picture (scroll through)", url: "/big_picture", n: "S00", step: 0 }
+  - { title: "The Pathway: Route & Concept Map", url: "/pathway", n: "MAP" }
+  - { title: "Pathway A · The loop", url: "" }
+  - { title: "The Loop: Learning by Trial and Error", url: "/p01_the_loop", n: "S01", step: 1 }
+  - { title: "States, Steps & Episodes", url: "/p02_states_and_episodes", n: "S02", step: 2 }
+  - { title: "Return & Discount: What the Agent Wants", url: "/p03_return", n: "S03", step: 3 }
+  - { title: "Policies & Value Functions", url: "/p04_policies_and_values", n: "S04", step: 4 }
+  - { title: "Pathway B · Solving it with tables", url: "" }
+  - { title: "The Bellman Equation & Planning", url: "/p05_bellman", n: "S05", step: 5 }
+  - { title: "Exploration: Bandits", url: "/p06_exploration", n: "S06", step: 6 }
+  - { title: "Learning From Experience: Monte Carlo & TD", url: "/p07_mc_and_td", n: "S07", step: 7 }
+  - { title: "Q-Learning & SARSA", url: "/p08_q_learning", n: "S08", step: 8 }
+  - { title: "Pathway C · Going deep", url: "" }
+  - { title: "Function Approximation", url: "/p09_function_approximation", n: "S09", step: 9 }
+  - { title: "DQN: A CNN Learns Atari", url: "/p10_dqn", n: "S10", step: 10 }
+  - { title: "Policy Gradients & REINFORCE", url: "/p11_policy_gradients", n: "S11", step: 11 }
+  - { title: "Actor-Critic & GAE", url: "/p12_actor_critic", n: "S12", step: 12 }
+  - { title: "PPO: Small, Safe Policy Steps", url: "/p13_ppo", n: "S13", step: 13 }
+  - { title: "Pathway D · Robots & control", url: "" }
+  - { title: "Continuous Control: DDPG, TD3, SAC", url: "/p14_continuous_control", n: "S14", step: 14 }
+  - { title: "Sim-to-Real: Robots in the Real World", url: "/p15_sim_to_real", n: "S15", step: 15 }
+  - { title: "World Models, Demonstrations & Offline Data", url: "/p16_models_and_demos", n: "S16", step: 16 }
+  - { title: "Pathway E · Training language models", url: "" }
+  - { title: "The LLM as a Policy", url: "/p17_llms_as_policies", n: "S17", step: 17 }
+  - { title: "Preferences: RLHF & DPO", url: "/p18_preferences", n: "S18", step: 18 }
+  - { title: "GRPO, Verifiable Rewards & Reasoning", url: "/p19_grpo_reasoning", n: "S19", step: 19 }
+  - { title: "Pathway F · Vision & the whole picture", url: "" }
+  - { title: "RL & Computer Vision", url: "/p20_rl_and_vision", n: "S20", step: 20 }
+  - { title: "Putting It to Work", url: "/p21_putting_it_to_work", n: "S21", step: 21 }
+  - { title: "Field guide I · Foundations", url: "" }
+  - { title: "What RL Is — and Isn't", url: "/01_what_rl_is", n: "01" }
+  - { title: "MDPs, Returns & Value Functions", url: "/02_mdps_and_values", n: "02" }
+  - { title: "Dynamic Programming: Planning With a Model", url: "/03_dynamic_programming", n: "03" }
+  - { title: "Bandits & Exploration", url: "/04_bandits_and_exploration", n: "04" }
+  - { title: "Monte Carlo, TD & Eligibility Traces", url: "/05_mc_and_td", n: "05" }
+  - { title: "Q-Learning, SARSA & Off-Policy Learning", url: "/06_q_learning", n: "06" }
+  - { title: "Field guide II · Deep RL", url: "" }
+  - { title: "Deep Q-Networks", url: "/07_dqn", n: "07" }
+  - { title: "Policy Gradients in Depth", url: "/08_policy_gradients", n: "08" }
+  - { title: "Actor-Critic, A2C & GAE", url: "/09_actor_critic", n: "09" }
+  - { title: "PPO in Depth", url: "/10_ppo", n: "10" }
+  - { title: "Field guide III · Robots & control", url: "" }
+  - { title: "Continuous Control: DDPG, TD3 & SAC", url: "/11_continuous_control", n: "11" }
+  - { title: "World Models, Imitation & Offline RL", url: "/12_models_imitation_offline", n: "12" }
+  - { title: "Robot Learning & Sim-to-Real", url: "/13_robot_learning", n: "13" }
+  - { title: "Field guide IV · Training language models", url: "" }
+  - { title: "How LLMs Are Trained — and Where RL Fits", url: "/14_llm_training", n: "14" }
+  - { title: "Reward Models & RLHF", url: "/15_rlhf", n: "15" }
+  - { title: "DPO & Direct Alignment", url: "/16_dpo", n: "16" }
+  - { title: "GRPO, RLVR & Reasoning Models", url: "/17_grpo_reasoning", n: "17" }
+  - { title: "Hands-On: Post-Train a Small Language Model", url: "/18_post_train_small_lm", n: "18" }
+  - { title: "Field guide V · Computer vision", url: "" }
+  - { title: "RL From Pixels: CNNs Inside Agents", url: "/19_rl_from_pixels", n: "19" }
+  - { title: "RL for Vision Models: Train, Compress, Align", url: "/20_rl_for_vision_models", n: "20" }
+  - { title: "Field guide VI · The whole picture", url: "" }
+  - { title: "The Algorithm Atlas", url: "/21_algorithm_atlas", n: "21" }
+  - { title: "Debugging RL & Reporting It Honestly", url: "/22_debugging_rl", n: "22" }
+  - { title: "Wrap-up · Say it simply", url: "" }
+  - { title: "Reinforcement Learning, Told to a Child", url: "/told_to_a_child", n: "K" }
+  - { title: "Instruments", url: "" }
+  - { title: "The Phrasebook", url: "/phrasebook", n: "P" }
+  - { title: "The Bench (labs)", url: "/labs", n: "L" }
+  - { title: "Sources & Further Reading", url: "/sources", n: "R" }
+
+defaults:
+  - scope:
+      path: ""
+    values:
+      layout: "default"

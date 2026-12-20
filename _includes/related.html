@@ -1,0 +1,10 @@
+{%- if page.related -%}
+<aside class="related" aria-label="Companion guides">
+<div class="rel-h">Go deeper in the companion guides</div>
+<ul class="rel-list">
+{%- for r in page.related -%}{%- assign g = site.data.related[r.id] -%}{%- if g %}
+<li><a href="{{ g.url }}" rel="noopener"><span class="rel-n">{{ g.name }}</span><span class="rel-w">{{ r.why }}</span><span class="rel-u">{{ g.url | remove: "https://" }} ↗</span></a></li>
+{%- endif -%}{%- endfor %}
+</ul>
+</aside>
+{%- endif -%}

@@ -1,0 +1,382 @@
+# The Pathway — one continuous route from "an agent tries something" to post-training a
+# language model and training vision models with rewards.
+#
+# Every concept in the guide is introduced exactly once, on one step, and only after
+# everything it `needs` has been introduced on an earlier step (or earlier in the same
+# step's list). tools/check_site.py enforces this, checks that each step file defines
+# every concept it lists with <dfn id="c-ID">, that every tappable term (data-t) on a
+# step was introduced on that step or before it, and that every phrasebook term is
+# introduced somewhere on the pathway.
+#
+#   n        step number (0 is the scroll-through Big Picture)
+#   file     page file without .md
+#   short    short name for traces and maps
+#   q        the question the step answers
+#   leg      which leg of the route (see legs)
+#   revise   field-guide chapters that revisit this material at reference depth
+#   concepts ids from _data/phrasebook.yml; `core: true` marks the must-know set
+legs:
+  - { id: "0", name: "Start here", blurb: "See the whole of reinforcement learning once, as a picture, before learning any of it." }
+  - { id: "A", name: "The loop", blurb: "An agent acts, the world answers with a new state and a reward, and the agent wants as much total reward as it can get." }
+  - { id: "B", name: "Solving it with tables", blurb: "Values, the Bellman equation, exploring, and learning from experience: the whole theory on problems small enough to write down." }
+  - { id: "C", name: "Going deep", blurb: "Neural networks replace the tables: DQN from pixels, policy gradients, actor-critic and PPO." }
+  - { id: "D", name: "Robots & control", blurb: "Continuous torques, simulators and sim-to-real, world models, demonstrations and offline data." }
+  - { id: "E", name: "Training language models", blurb: "The LLM as a policy: SFT, reward models, RLHF, DPO, GRPO and verifiable rewards." }
+  - { id: "F", name: "Vision & the whole picture", blurb: "CNNs inside RL and RL that trains vision models; then the map, the checklists and your two recipes." }
+
+# The must-know chain drawn on the pathway map, in order.
+spine: [agent, reward, state, mdp, return, policy, state-value, action-value, bellman-equation, exploration, td-learning, q-learning, function-approximation, dqn, policy-gradient, actor-critic, ppo, sac, sim-to-real, sft, reward-model, dpo, grpo, task-reward]
+
+steps:
+  - n: 0
+    file: big_picture
+    short: "The big picture"
+    leg: "0"
+    q: "What is reinforcement learning, and how does the same idea teach a robot to walk and a language model to reason?"
+    revise: [01_what_rl_is, 21_algorithm_atlas]
+    concepts: []
+
+  # ------------------------------------------------------------------ Leg A · The loop
+  - n: 1
+    file: p01_the_loop
+    short: "The loop"
+    leg: "A"
+    q: "What is reinforcement learning, and how is it different from the learning you already do?"
+    revise: [01_what_rl_is]
+    concepts:
+      - { id: agent, core: true, needs: [] }
+      - { id: environment, core: true, needs: [agent] }
+      - { id: action, core: true, needs: [agent, environment] }
+      - { id: reward, core: true, needs: [action] }
+      - { id: rl, core: true, needs: [agent, environment, reward] }
+      - { id: evaluative-feedback, needs: [reward, rl] }
+
+  - n: 2
+    file: p02_states_and_episodes
+    short: "States & episodes"
+    leg: "A"
+    q: "What does the agent see, how does the world move on, and when does a game end?"
+    revise: [02_mdps_and_values]
+    concepts:
+      - { id: state, core: true, needs: [environment] }
+      - { id: observation, needs: [state] }
+      - { id: transition, needs: [state, action] }
+      - { id: time-step, needs: [state, action, reward] }
+      - { id: episode, core: true, needs: [time-step] }
+      - { id: terminal-state, needs: [episode] }
+      - { id: trajectory, core: true, needs: [episode, transition] }
+      - { id: markov-property, needs: [state, transition] }
+      - { id: mdp, core: true, needs: [markov-property, reward, transition] }
+      - { id: pomdp, needs: [mdp, observation] }
+      - { id: gym-api, needs: [episode, observation, action] }
+
+  - n: 3
+    file: p03_return
+    short: "Return & discount"
+    leg: "A"
+    q: "What exactly is the agent trying to make large?"
+    revise: [02_mdps_and_values]
+    concepts:
+      - { id: return, core: true, needs: [reward, trajectory] }
+      - { id: discount, core: true, needs: [return] }
+      - { id: horizon, needs: [discount, episode] }
+      - { id: reward-hypothesis, needs: [return] }
+      - { id: credit-assignment, core: true, needs: [return, trajectory] }
+      - { id: sparse-reward, needs: [reward, credit-assignment] }
+      - { id: reward-shaping, needs: [sparse-reward] }
+      - { id: learning-curve, needs: [return, episode] }
+
+  - n: 4
+    file: p04_policies_and_values
+    short: "Policies & values"
+    leg: "A"
+    q: "How does an agent decide what to do, and how good is the situation it is in?"
+    revise: [02_mdps_and_values]
+    concepts:
+      - { id: policy, core: true, needs: [state, action] }
+      - { id: stochastic-policy, needs: [policy] }
+      - { id: state-value, core: true, needs: [policy, return, state] }
+      - { id: action-value, core: true, needs: [state-value, action] }
+      - { id: advantage, core: true, needs: [action-value, state-value] }
+      - { id: greedy, needs: [action-value, policy] }
+      - { id: optimal-policy, core: true, needs: [state-value, action-value, greedy] }
+
+  # ------------------------------------------------------------------ Leg B · Solving it with tables
+  - n: 5
+    file: p05_bellman
+    short: "Bellman & planning"
+    leg: "B"
+    q: "If you knew the rules of the world, how would you compute the best behaviour?"
+    revise: [03_dynamic_programming, 02_mdps_and_values]
+    concepts:
+      - { id: bellman-equation, core: true, needs: [state-value, discount, transition] }
+      - { id: backup, needs: [bellman-equation] }
+      - { id: bellman-optimality, core: true, needs: [bellman-equation, optimal-policy] }
+      - { id: model, needs: [transition, reward] }
+      - { id: dynamic-programming, core: true, needs: [bellman-equation, model] }
+      - { id: policy-evaluation, needs: [dynamic-programming] }
+      - { id: policy-iteration, needs: [policy-evaluation, greedy] }
+      - { id: value-iteration, core: true, needs: [bellman-optimality, dynamic-programming] }
+      - { id: gpi, needs: [policy-iteration] }
+      - { id: planning, needs: [model, dynamic-programming] }
+
+  - n: 6
+    file: p06_exploration
+    short: "Exploration"
+    leg: "B"
+    q: "How do you learn what is good without getting stuck on the first good thing you find?"
+    revise: [04_bandits_and_exploration]
+    concepts:
+      - { id: bandit, needs: [action, reward] }
+      - { id: exploration, core: true, needs: [bandit, greedy] }
+      - { id: epsilon-greedy, core: true, needs: [exploration] }
+      - { id: ucb, needs: [exploration] }
+      - { id: thompson-sampling, needs: [bandit, exploration] }
+      - { id: regret, needs: [bandit, optimal-policy] }
+      - { id: contextual-bandit, needs: [bandit, state] }
+      - { id: intrinsic-reward, needs: [exploration, reward] }
+
+  - n: 7
+    file: p07_mc_and_td
+    short: "Monte Carlo & TD"
+    leg: "B"
+    q: "How do you estimate values from experience alone, without knowing the rules?"
+    revise: [05_mc_and_td]
+    concepts:
+      - { id: model-free, core: true, needs: [model] }
+      - { id: monte-carlo, core: true, needs: [return, state-value, episode] }
+      - { id: td-learning, core: true, needs: [monte-carlo, bellman-equation] }
+      - { id: td-error, core: true, needs: [td-learning] }
+      - { id: bootstrapping, core: true, needs: [td-learning] }
+      - { id: bias-variance, needs: [monte-carlo, bootstrapping] }
+      - { id: n-step, needs: [td-learning, monte-carlo] }
+      - { id: td-lambda, needs: [n-step] }
+
+  - n: 8
+    file: p08_q_learning
+    short: "Q-learning & SARSA"
+    leg: "B"
+    q: "How does an agent learn to act well, not just to predict?"
+    revise: [06_q_learning]
+    concepts:
+      - { id: sarsa, needs: [td-error, action-value, epsilon-greedy] }
+      - { id: q-learning, core: true, needs: [td-error, bellman-optimality, action-value] }
+      - { id: q-table, needs: [q-learning] }
+      - { id: on-policy, core: true, needs: [policy, sarsa] }
+      - { id: off-policy, core: true, needs: [on-policy, q-learning] }
+      - { id: behavior-policy, needs: [off-policy] }
+      - { id: importance-sampling, core: true, needs: [off-policy, behavior-policy] }
+      - { id: maximization-bias, needs: [q-learning] }
+
+  # ------------------------------------------------------------------ Leg C · Going deep
+  - n: 9
+    file: p09_function_approximation
+    short: "Function approximation"
+    leg: "C"
+    q: "What do you do when there are far too many states to list in a table?"
+    revise: [07_dqn]
+    concepts:
+      - { id: function-approximation, core: true, needs: [q-table, state-value] }
+      - { id: semi-gradient, needs: [function-approximation, td-error] }
+      - { id: moving-target, needs: [semi-gradient] }
+      - { id: deadly-triad, core: true, needs: [semi-gradient, off-policy, bootstrapping] }
+
+  - n: 10
+    file: p10_dqn
+    short: "DQN"
+    leg: "C"
+    q: "How did a convolutional network learn to play Atari from the raw screen?"
+    revise: [07_dqn, 19_rl_from_pixels]
+    concepts:
+      - { id: dqn, core: true, needs: [q-learning, function-approximation] }
+      - { id: ale, needs: [dqn] }
+      - { id: cnn-encoder, core: true, needs: [dqn, observation] }
+      - { id: frame-stacking, needs: [observation, markov-property, cnn-encoder] }
+      - { id: replay-buffer, core: true, needs: [off-policy, dqn] }
+      - { id: target-network, core: true, needs: [dqn, moving-target] }
+      - { id: sample-efficiency, core: true, needs: [replay-buffer] }
+      - { id: double-dqn, needs: [maximization-bias, target-network] }
+      - { id: dueling-network, needs: [advantage, dqn] }
+      - { id: prioritized-replay, needs: [replay-buffer, td-error] }
+      - { id: rainbow, needs: [double-dqn, dueling-network, prioritized-replay] }
+
+  - n: 11
+    file: p11_policy_gradients
+    short: "Policy gradients"
+    leg: "C"
+    q: "Can we skip values and adjust the policy directly with gradient ascent?"
+    revise: [08_policy_gradients]
+    concepts:
+      - { id: value-based, needs: [dqn] }
+      - { id: policy-gradient, core: true, needs: [stochastic-policy, return, function-approximation] }
+      - { id: policy-based, needs: [policy-gradient, value-based] }
+      - { id: categorical-policy, needs: [stochastic-policy] }
+      - { id: log-derivative-trick, needs: [policy-gradient] }
+      - { id: rollout, core: true, needs: [trajectory, policy] }
+      - { id: reinforce, core: true, needs: [log-derivative-trick, monte-carlo, rollout] }
+      - { id: baseline, core: true, needs: [reinforce, state-value] }
+      - { id: entropy-bonus, needs: [stochastic-policy, exploration] }
+
+  - n: 12
+    file: p12_actor_critic
+    short: "Actor-critic"
+    leg: "C"
+    q: "How do a policy and a value function help each other learn faster?"
+    revise: [09_actor_critic]
+    concepts:
+      - { id: actor-critic, core: true, needs: [baseline, td-learning] }
+      - { id: a2c, needs: [actor-critic] }
+      - { id: vectorized-env, needs: [gym-api, a2c] }
+      - { id: gae, core: true, needs: [advantage, td-lambda, actor-critic] }
+
+  - n: 13
+    file: p13_ppo
+    short: "PPO"
+    leg: "C"
+    q: "How do you take the biggest safe policy step from one batch of data?"
+    revise: [10_ppo]
+    concepts:
+      - { id: kl-divergence, core: true, needs: [stochastic-policy] }
+      - { id: trust-region, needs: [kl-divergence, policy-gradient] }
+      - { id: trpo, needs: [trust-region] }
+      - { id: probability-ratio, needs: [importance-sampling, stochastic-policy] }
+      - { id: ppo, core: true, needs: [probability-ratio, trust-region, gae] }
+      - { id: clipped-objective, core: true, needs: [ppo] }
+      - { id: ppo-diagnostics, needs: [clipped-objective, kl-divergence] }
+
+  # ------------------------------------------------------------------ Leg D · Robots & control
+  - n: 14
+    file: p14_continuous_control
+    short: "Continuous control"
+    leg: "D"
+    q: "How does RL work when an action is a torque, not a button?"
+    revise: [11_continuous_control]
+    concepts:
+      - { id: continuous-action, needs: [action] }
+      - { id: gaussian-policy, needs: [continuous-action, stochastic-policy] }
+      - { id: mujoco, needs: [continuous-action, gym-api] }
+      - { id: ddpg, needs: [continuous-action, actor-critic, replay-buffer, target-network] }
+      - { id: td3, needs: [ddpg, double-dqn] }
+      - { id: max-entropy-rl, needs: [entropy-bonus, policy] }
+      - { id: sac, core: true, needs: [max-entropy-rl, td3, gaussian-policy] }
+
+  - n: 15
+    file: p15_sim_to_real
+    short: "Sim-to-real"
+    leg: "D"
+    q: "Why is RL on a real robot hard, and how do simulators get around it?"
+    revise: [13_robot_learning]
+    concepts:
+      - { id: sim-to-real, core: true, needs: [mujoco, sample-efficiency] }
+      - { id: gpu-sim, needs: [mujoco, vectorized-env] }
+      - { id: domain-randomization, core: true, needs: [sim-to-real] }
+      - { id: privileged-learning, needs: [sim-to-real, observation] }
+      - { id: curriculum, needs: [sparse-reward] }
+      - { id: safe-exploration, needs: [exploration, sim-to-real] }
+
+  - n: 16
+    file: p16_models_and_demos
+    short: "Models, demos & data"
+    leg: "D"
+    q: "Can an agent learn from a model of the world, from a teacher, or from a fixed dataset?"
+    revise: [12_models_imitation_offline, 13_robot_learning]
+    concepts:
+      - { id: model-based-rl, core: true, needs: [model, planning, function-approximation] }
+      - { id: dyna, needs: [model-based-rl, q-learning] }
+      - { id: mpc, needs: [model-based-rl, planning] }
+      - { id: world-model, needs: [model-based-rl, cnn-encoder] }
+      - { id: imitation-learning, core: true, needs: [policy, trajectory] }
+      - { id: behavior-cloning, core: true, needs: [imitation-learning] }
+      - { id: distribution-shift, core: true, needs: [behavior-cloning] }
+      - { id: dagger, needs: [distribution-shift] }
+      - { id: inverse-rl, needs: [imitation-learning, reward] }
+      - { id: offline-rl, core: true, needs: [off-policy, replay-buffer, distribution-shift] }
+      - { id: conservative-q, needs: [offline-rl] }
+
+  # ------------------------------------------------------------------ Leg E · Training language models
+  - n: 17
+    file: p17_llms_as_policies
+    short: "The LLM as a policy"
+    leg: "E"
+    q: "How is a language model trained, and where does RL fit in?"
+    revise: [14_llm_training]
+    concepts:
+      - { id: pretraining, core: true, needs: [] }
+      - { id: sft, core: true, needs: [pretraining, behavior-cloning] }
+      - { id: post-training, core: true, needs: [sft, rl] }
+      - { id: llm-policy, core: true, needs: [categorical-policy, sft] }
+      - { id: token-mdp, needs: [llm-policy, mdp] }
+      - { id: sequence-reward, needs: [token-mdp, sparse-reward, contextual-bandit] }
+      - { id: reference-model, needs: [sft, llm-policy] }
+      - { id: kl-penalty, core: true, needs: [kl-divergence, reference-model] }
+      - { id: lora, needs: [post-training] }
+
+  - n: 18
+    file: p18_preferences
+    short: "RLHF & DPO"
+    leg: "E"
+    q: "How do you turn \"people prefer this answer\" into a training signal?"
+    revise: [15_rlhf, 16_dpo]
+    concepts:
+      - { id: preference-data, needs: [sft] }
+      - { id: bradley-terry, needs: [preference-data] }
+      - { id: reward-model, core: true, needs: [bradley-terry, sequence-reward] }
+      - { id: rlhf, core: true, needs: [reward-model, ppo, kl-penalty] }
+      - { id: reward-hacking, core: true, needs: [reward-model, reward-shaping] }
+      - { id: dpo, core: true, needs: [bradley-terry, kl-penalty, reference-model] }
+      - { id: direct-alignment, needs: [dpo] }
+      - { id: rlaif, needs: [rlhf] }
+
+  - n: 19
+    file: p19_grpo_reasoning
+    short: "GRPO & reasoning"
+    leg: "E"
+    q: "How does RL with checkable answers teach a model to reason, and how do you run it?"
+    revise: [17_grpo_reasoning, 18_post_train_small_lm]
+    concepts:
+      - { id: verifiable-reward, core: true, needs: [sequence-reward, reward-hacking] }
+      - { id: group-advantage, needs: [baseline, rollout] }
+      - { id: grpo, core: true, needs: [ppo, group-advantage, kl-penalty, verifiable-reward] }
+      - { id: rloo, needs: [group-advantage, reinforce] }
+      - { id: best-of-n, needs: [reward-model] }
+      - { id: process-reward, needs: [reward-model, credit-assignment] }
+      - { id: reasoning-model, needs: [grpo, verifiable-reward] }
+      - { id: entropy-collapse, needs: [entropy-bonus, grpo] }
+      - { id: length-bias, needs: [grpo] }
+      - { id: rollout-engine, needs: [rollout, llm-policy] }
+      - { id: pass-at-k, needs: [verifiable-reward, best-of-n] }
+      - { id: test-time-compute, needs: [reasoning-model, best-of-n] }
+
+  # ------------------------------------------------------------------ Leg F · Vision & the whole picture
+  - n: 20
+    file: p20_rl_and_vision
+    short: "RL & vision"
+    leg: "F"
+    q: "How do CNNs work inside RL agents, and how does RL train and shrink vision models?"
+    revise: [19_rl_from_pixels, 20_rl_for_vision_models]
+    concepts:
+      - { id: pixel-augmentation, needs: [cnn-encoder, sample-efficiency] }
+      - { id: impala-encoder, needs: [cnn-encoder] }
+      - { id: pretrained-encoder, needs: [cnn-encoder, imitation-learning] }
+      - { id: task-reward, core: true, needs: [reinforce, sequence-reward] }
+      - { id: scst, needs: [task-reward, baseline] }
+      - { id: hard-attention, needs: [reinforce, cnn-encoder] }
+      - { id: active-vision, needs: [hard-attention, dqn] }
+      - { id: nas, needs: [reinforce] }
+      - { id: autoaugment, needs: [nas] }
+      - { id: rl-compression, core: true, needs: [ddpg, function-approximation] }
+      - { id: diffusion-rl, needs: [ppo, reward-model] }
+      - { id: vlm-rl, needs: [grpo, cnn-encoder, task-reward] }
+      - { id: vla, needs: [behavior-cloning, llm-policy, cnn-encoder] }
+
+  - n: 21
+    file: p21_putting_it_to_work
+    short: "Putting it to work"
+    leg: "F"
+    q: "Which algorithm do you pick, how do you know it is working, and what are your two recipes?"
+    revise: [21_algorithm_atlas, 22_debugging_rl]
+    concepts:
+      - { id: env-wrapper, needs: [gym-api] }
+      - { id: normalization, needs: [observation, reward] }
+      - { id: seed-variance, needs: [learning-curve] }
+      - { id: iqm, needs: [seed-variance] }
