@@ -40,7 +40,7 @@ Real systems mix them. A language model is pre-trained self-supervised, fine-tun
 
 <figure class="plate"><div class="fig" data-fig="loop"><noscript>The agent–environment loop: the agent observes the state, chooses an action, and the environment returns a new state and a reward.</noscript></div><figcaption><b>The agent–environment loop.</b> Everything in reinforcement learning is a variation on this picture.</figcaption></figure>
 
-At each time step *t* the agent observes a **state** *s*ₜ (or a partial **observation** of it), chooses an action *a*ₜ, and receives a reward *r*ₜ₊₁ and the next state. The agent’s behaviour is its **policy** π(*a* | *s*). Its goal is to maximise the **return** — the (usually discounted) sum of future rewards. The main things an agent can learn are:
+At each time step *t* the agent observes a **state** *s*ₜ (or a partial **observation** of it), chooses an action *a*ₜ, and receives a reward *r*ₜ₊₁ and the next state. The agent’s behaviour is its **policy** π(*a* ∣ *s*). Its goal is to maximise the **return** — the (usually discounted) sum of future rewards. The main things an agent can learn are:
 
 | Object | Notation | Answers | Chapter |
 |---|---|---|---|

@@ -19,7 +19,7 @@ Everything so far has been <dfn id="c-value-based">value-based</dfn>: learn Q, t
 - **Huge action spaces.** A language model chooses among ~150,000 tokens at every step. One Q-value per token, learned from scratch, is hopeless.
 - **Stochastic policies.** An argmax policy is deterministic. In rock–paper–scissors, or whenever the agent can’t see everything, the best policy is random.
 
-The other road learns the policy directly. Give a network parameters θ, have it output π(*a* | *s*; θ), and adjust θ by gradient ascent on the expected return J(θ) = 𝔼[*G*]. That is a <dfn id="c-policy-gradient">policy gradient</dfn> method, and the family of methods that learn the policy directly, with or without a value function to help, is called <dfn id="c-policy-based">policy-based</dfn>.
+The other road learns the policy directly. Give a network parameters θ, have it output π(*a* ∣ *s*; θ), and adjust θ by gradient ascent on the expected return J(θ) = 𝔼[*G*]. That is a <dfn id="c-policy-gradient">policy gradient</dfn> method, and the family of methods that learn the policy directly, with or without a value function to help, is called <dfn id="c-policy-based">policy-based</dfn>.
 
 For discrete actions, the policy network ends in a softmax: logits in, a probability for each action out, then sample. That is a <dfn id="c-categorical-policy">categorical policy</dfn> — a <span class="term" data-t="stochastic-policy">stochastic policy</span> over a finite set. You have built hundreds: it is the head of every classifier. And it is exactly what an LLM is at every step: a categorical distribution over the next token.
 
@@ -33,15 +33,15 @@ The way through is the <dfn id="c-log-derivative-trick">log-derivative trick</df
 
 using ∇p = p ∇log p. The gradient of an expectation becomes an expectation of something we can compute — so we can estimate it by sampling. *f* never needs to be differentiated: it can be a black box.
 
-Apply it to trajectories. The log-probability of a trajectory is Σₜ log π(*a*ₜ | *s*ₜ; θ) plus the log-probabilities of the environment’s transitions — and those don’t depend on θ, so their gradient is zero. The model of the environment drops out entirely:
+Apply it to trajectories. The log-probability of a trajectory is Σₜ log π(*a*ₜ ∣ *s*ₜ; θ) plus the log-probabilities of the environment’s transitions — and those don’t depend on θ, so their gradient is zero. The model of the environment drops out entirely:
 
-∇<sub>θ</sub> J(θ) = 𝔼[ Σₜ *G*ₜ ∇<sub>θ</sub> log π(*a*ₜ | *s*ₜ; θ) ]
+∇<sub>θ</sub> J(θ) = 𝔼[ Σₜ *G*ₜ ∇<sub>θ</sub> log π(*a*ₜ ∣ *s*ₜ; θ) ]
 
 where *G*ₜ is the <span class="term" data-t="return">return</span> from time *t* onwards. (An action cannot affect rewards that came before it, so only the reward-to-go multiplies it.)
 
 ## REINFORCE
 
-To estimate that expectation, run the current policy in the environment and record what happens: a <dfn id="c-rollout">rollout</dfn>. Collect a batch of rollouts, compute each step’s return-to-go, and step θ along the average of *G*ₜ ∇ log π(*a*ₜ | *s*ₜ). That is <dfn id="c-reinforce">REINFORCE</dfn> (Williams, 1992). It is <span class="term" data-t="on-policy">on-policy</span> and <span class="term" data-t="monte-carlo">Monte Carlo</span>: it needs fresh rollouts from the current policy, and complete returns.
+To estimate that expectation, run the current policy in the environment and record what happens: a <dfn id="c-rollout">rollout</dfn>. Collect a batch of rollouts, compute each step’s return-to-go, and step θ along the average of *G*ₜ ∇ log π(*a*ₜ ∣ *s*ₜ). That is <dfn id="c-reinforce">REINFORCE</dfn> (Williams, 1992). It is <span class="term" data-t="on-policy">on-policy</span> and <span class="term" data-t="monte-carlo">Monte Carlo</span>: it needs fresh rollouts from the current policy, and complete returns.
 
 Read the update as English: **make actions that were followed by high return more likely, and actions followed by low return less likely, in proportion to the return.** The ∇ log π part is the direction that raises the probability of the action taken; *G*ₜ says how hard to push.
 
@@ -51,7 +51,7 @@ Read the update as English: **make actions that were followed by high return mor
 
 Raw REINFORCE has a flaw. If every return is positive — CartPole gives +1 per step — every action taken gets pushed up, good and bad alike; only the *amounts* differ. The gradient is still correct on average, but its variance is enormous, so learning is slow and noisy.
 
-The fix is to subtract a <dfn id="c-baseline">baseline</dfn> *b*(*s*) from the return: use (*G*ₜ − *b*(*s*ₜ)) instead of *G*ₜ. Since 𝔼<sub>a∼π</sub>[∇ log π(*a* | *s*)] = 0 (probabilities sum to one, so their gradients sum to zero), subtracting anything that doesn’t depend on the action leaves the expected gradient unchanged — and can shrink the variance dramatically. The natural choice is *b*(*s*) = <span class="term" data-t="state-value">V(*s*)</span>, which makes *G*ₜ − V(*s*ₜ) an estimate of the <span class="term" data-t="advantage">advantage</span>: “better or worse than usual from here?”
+The fix is to subtract a <dfn id="c-baseline">baseline</dfn> *b*(*s*) from the return: use (*G*ₜ − *b*(*s*ₜ)) instead of *G*ₜ. Since 𝔼<sub>a∼π</sub>[∇ log π(*a* ∣ *s*)] = 0 (probabilities sum to one, so their gradients sum to zero), subtracting anything that doesn’t depend on the action leaves the expected gradient unchanged — and can shrink the variance dramatically. The natural choice is *b*(*s*) = <span class="term" data-t="state-value">V(*s*)</span>, which makes *G*ₜ − V(*s*ₜ) an estimate of the <span class="term" data-t="advantage">advantage</span>: “better or worse than usual from here?”
 
 <div class="lab" data-lab="reinforce" id="lab-reinforce"></div>
 
@@ -103,7 +103,7 @@ Same algorithm, same learning rate, same seeds: subtracting even this crude base
 
 ## Keep it curious: the entropy bonus
 
-A softmax policy trained by gradient ascent tends to become confident fast — often too fast, locking onto a mediocre action before it has explored others, the policy-gradient version of the greedy agent from Step 6. The common remedy is an <dfn id="c-entropy-bonus">entropy bonus</dfn>: add β · H(π(· | *s*)) to the objective, where H is the entropy of the action distribution. It rewards the policy for keeping some randomness, a soft and adaptive form of <span class="term" data-t="exploration">exploration</span>. Typical β values are around 0.01. (Step 19 meets the opposite problem in LLM training — entropy collapsing to zero — and the same knob.)
+A softmax policy trained by gradient ascent tends to become confident fast — often too fast, locking onto a mediocre action before it has explored others, the policy-gradient version of the greedy agent from Step 6. The common remedy is an <dfn id="c-entropy-bonus">entropy bonus</dfn>: add β · H(π(· ∣ *s*)) to the objective, where H is the entropy of the action distribution. It rewards the policy for keeping some randomness, a soft and adaptive form of <span class="term" data-t="exploration">exploration</span>. Typical β values are around 0.01. (Step 19 meets the opposite problem in LLM training — entropy collapsing to zero — and the same knob.)
 
 In a deep learning framework, the whole method is a weighted log-likelihood loss:
 
@@ -122,10 +122,10 @@ opt.zero_grad(); loss.backward(); opt.step()
 
 <div class="recap"><span class="rk">So far</span>
 <ol>
-<li><b>Value-based</b> methods learn Q and take the argmax; <b>policy-based</b> methods learn π(a | s; θ) directly with a <b>policy gradient</b>.</li>
+<li><b>Value-based</b> methods learn Q and take the argmax; <b>policy-based</b> methods learn π(a ∣ s; θ) directly with a <b>policy gradient</b>.</li>
 <li>A <b>categorical policy</b> is a softmax over discrete actions — the shape of an LLM’s next-token distribution.</li>
 <li>The <b>log-derivative trick</b> turns ∇𝔼[G] into 𝔼[G ∇ log π]; the environment never needs to be differentiable.</li>
-<li><b>REINFORCE</b> estimates it from <b>rollouts</b> of the current policy: Σₜ Gₜ ∇ log π(aₜ | sₜ).</li>
+<li><b>REINFORCE</b> estimates it from <b>rollouts</b> of the current policy: Σₜ Gₜ ∇ log π(aₜ ∣ sₜ).</li>
 <li>A <b>baseline</b> b(s), ideally V(s), cuts variance without bias; an <b>entropy bonus</b> keeps the policy exploring.</li>
 </ol></div>
 
@@ -136,7 +136,7 @@ opt.zero_grad(); loss.backward(); opt.step()
 ## Key Takeaways
 
 - Policy gradients optimise the policy directly; they handle continuous actions, huge action spaces and stochastic policies, where argmax-over-Q struggles.
-- ∇J = 𝔼[Σₜ Gₜ ∇ log π(aₜ | sₜ)]: the environment’s dynamics drop out, so rewards can come from anything — a simulator, a human, a unit test.
+- ∇J = 𝔼[Σₜ Gₜ ∇ log π(aₜ ∣ sₜ)]: the environment’s dynamics drop out, so rewards can come from anything — a simulator, a human, a unit test.
 - REINFORCE is on-policy Monte Carlo policy gradient: roll out, compute returns-to-go, step.
 - Subtracting a baseline that doesn’t depend on the action keeps the gradient unbiased and slashes its variance; G − V(s) estimates the advantage.
 - In code it is a weighted cross-entropy on your own samples; an entropy bonus discourages premature collapse.
@@ -145,7 +145,7 @@ opt.zero_grad(); loss.backward(); opt.step()
 
 <details class="check"><summary>Why doesn’t the policy gradient need a model of the environment’s transitions?</summary><p>The log-probability of a trajectory is a sum of policy terms and transition terms. Only the policy terms depend on θ, so the transition terms vanish from the gradient. We only need to sample trajectories, not differentiate through the environment.</p></details>
 <details class="check"><summary>Every CartPole return is positive. Without a baseline, what happens to the probability of a bad action that was taken?</summary><p>It is still pushed up (by less than a good action). Only the relative sizes of the pushes favour good actions, so learning is noisy and slow. Subtracting a baseline makes below-average actions get pushed down.</p></details>
-<details class="check"><summary>Why may the baseline depend on the state but not on the action?</summary><p>Because 𝔼<sub>a∼π</sub>[∇ log π(a | s)] = 0, so b(s) · ∇ log π(a | s) has zero expectation and adds no bias. A baseline that depends on the action would not cancel this way.</p></details>
+<details class="check"><summary>Why may the baseline depend on the state but not on the action?</summary><p>Because 𝔼<sub>a∼π</sub>[∇ log π(a ∣ s)] = 0, so b(s) · ∇ log π(a ∣ s) has zero expectation and adds no bias. A baseline that depends on the action would not cancel this way.</p></details>
 <details class="check"><summary>What is the difference between the REINFORCE loss and supervised fine-tuning’s loss?</summary><p>SFT maximises log-probability of given (expert) outputs, all with weight one. REINFORCE maximises log-probability of the model’s own sampled outputs, each weighted by its (baseline-subtracted) return — negative weights push probability down.</p></details>
 
 <div class="bridge"><span class="bk">Where this goes next</span>REINFORCE waits for the end of every episode and uses a crude baseline. Step 12 learns the baseline with a second network — a critic — and uses it to estimate advantages that are both less noisy and available before the episode ends.</div>

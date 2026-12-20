@@ -41,10 +41,10 @@ The **token-level MDP** for a prompt *x* and response *y* = (*y*₁, …, *y*<su
 - **Action** *a*<sub>t</sub> = *y*<sub>t</sub>: one of 32k–256k vocabulary tokens.
 - **Transition**: append the token. It is deterministic and known, so there are no dynamics to learn and nothing to model.
 - **Reward**: usually zero until the end-of-sequence token, then one scalar R(*x*, *y*) — a **sequence-level reward**. Rewards for individual steps (process rewards) are possible but rarer.
-- **Policy**: π<sub>θ</sub>(*y*<sub>t</sub> | *x*, *y*<sub><t</sub>), the model’s softmax output, so log π<sub>θ</sub>(*y* | *x*) = Σ<sub>t</sub> log π<sub>θ</sub>(*y*<sub>t</sub> | *x*, *y*<sub><t</sub>).
+- **Policy**: π<sub>θ</sub>(*y*<sub>t</sub> ∣ *x*, *y*<sub><t</sub>), the model’s softmax output, so log π<sub>θ</sub>(*y* ∣ *x*) = Σ<sub>t</sub> log π<sub>θ</sub>(*y*<sub>t</sub> ∣ *x*, *y*<sub><t</sub>).
 - **Discount**: γ = 1. Episodes are finite and short in RL terms (hundreds to tens of thousands of steps).
 
-The alternative **bandit view** treats the whole response as one action: context *x*, arm *y*, reward R(*x*, *y*). Since transitions are deterministic and the reward comes at the end, both views give the same policy gradient for REINFORCE-style methods: ∇J = 𝔼[(R − *b*) Σ<sub>t</sub> ∇log π(*y*<sub>t</sub> | ·)]. They differ when a method needs per-token values. PPO trains a critic over token states; GRPO and RLOO use the bandit view and a per-prompt baseline.
+The alternative **bandit view** treats the whole response as one action: context *x*, arm *y*, reward R(*x*, *y*). Since transitions are deterministic and the reward comes at the end, both views give the same policy gradient for REINFORCE-style methods: ∇J = 𝔼[(R − *b*) Σ<sub>t</sub> ∇log π(*y*<sub>t</sub> ∣ ·)]. They differ when a method needs per-token values. PPO trains a critic over token states; GRPO and RLOO use the bandit view and a per-prompt baseline.
 
 What makes this RL problem unusual compared with Atari or robots: the policy starts out extremely competent (it was pre-trained on human text), the action space is enormous but the policy concentrates on a few plausible tokens, the environment is free and perfectly known, and the reward model — when there is one — is a learned approximation that can be exploited.
 
@@ -52,13 +52,13 @@ What makes this RL problem unusual compared with Atari or robots: the policy sta
 
 Post-training almost always optimises
 
-J(π) = 𝔼<sub>x∼𝒟, y∼π(·|x)</sub>[ R(*x*, *y*) ] − β 𝔼<sub>x∼𝒟</sub>[ KL(π(· | *x*) ‖ π<sub>ref</sub>(· | *x*)) ],
+J(π) = 𝔼<sub>x∼𝒟, y∼π(·∣x)</sub>[ R(*x*, *y*) ] − β 𝔼<sub>x∼𝒟</sub>[ KL(π(· ∣ *x*) ‖ π<sub>ref</sub>(· ∣ *x*)) ],
 
 where π<sub>ref</sub> is a frozen copy of the starting model (usually the SFT checkpoint). The KL term does three jobs: it stops the policy from collapsing onto a few high-reward strings, it limits **reward hacking** by keeping the policy where the reward model was trained, and it preserves the general abilities of the base model.
 
 The objective has a **closed-form optimum**. For each prompt, it is 𝔼<sub>π</sub>[R − β log(π/π<sub>ref</sub>)], and the Gibbs variational principle gives
 
-π\*(*y* | *x*) = π<sub>ref</sub>(*y* | *x*) exp(R(*x*, *y*)/β) / Z(*x*),  Z(*x*) = Σ<sub>y</sub> π<sub>ref</sub>(*y* | *x*) exp(R(*x*, *y*)/β).
+π\*(*y* ∣ *x*) = π<sub>ref</sub>(*y* ∣ *x*) exp(R(*x*, *y*)/β) / Z(*x*),  Z(*x*) = Σ<sub>y</sub> π<sub>ref</sub>(*y* ∣ *x*) exp(R(*x*, *y*)/β).
 
 The optimal policy is the reference **reweighted** by exponentiated reward. Large β barely moves it; small β concentrates it on the highest-reward responses the reference could produce. Two consequences follow. RL with a KL penalty can only redistribute probability among responses the reference already assigns some mass to — it sharpens rather than invents. And the equation can be inverted to express the reward in terms of the policy, which is the starting point of DPO (Chapter 16).
 
@@ -66,7 +66,7 @@ The optimal policy is the reference **reweighted** by exponentiated reward. Larg
 
 ### Estimating the KL from samples
 
-The KL over all possible responses can’t be computed; it is estimated from the sampled tokens. With *ρ* = π<sub>ref</sub>(*y*<sub>t</sub>|·)/π(*y*<sub>t</sub>|·) at a sampled token, Schulman’s three estimators are:
+The KL over all possible responses can’t be computed; it is estimated from the sampled tokens. With *ρ* = π<sub>ref</sub>(*y*<sub>t</sub>∣·)/π(*y*<sub>t</sub>∣·) at a sampled token, Schulman’s three estimators are:
 
 - **k1** = −log *ρ*: unbiased, but noisy, and negative for individual tokens.
 - **k2** = ½(log *ρ*)²: always positive and low-variance, but biased.

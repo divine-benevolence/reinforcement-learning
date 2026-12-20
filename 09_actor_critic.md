@@ -15,13 +15,21 @@ related:
 
 ## The actor and the critic
 
-REINFORCE (Chapter 8) weights ∇log π by a Monte Carlo return: unbiased but noisy. An **actor-critic** method learns a **critic** V<sub>φ</sub>(*s*) alongside the **actor** π<sub>θ</sub>(*a* | *s*) and uses it to build the weight. The simplest version uses the one-step TD error as an advantage estimate:
+REINFORCE (Chapter 8) weights ∇log π by a Monte Carlo return: unbiased but noisy. An **actor-critic** method learns a **critic** V<sub>φ</sub>(*s*) alongside the **actor** π<sub>θ</sub>(*a* ∣ *s*) and uses it to build the weight. The simplest version uses the one-step TD error as an advantage estimate:
 
-δ<sub>t</sub> = *r*<sub>t</sub> + γV<sub>φ</sub>(*s*<sub>t+1</sub>) − V<sub>φ</sub>(*s*<sub>t</sub>),
+<div class="eq" markdown="1">
+<span class="eq-k">The TD error — the critic’s surprise</span>
+δ<sub>t</sub> = *r*<sub>t</sub> + γV<sub>φ</sub>(*s*<sub>t+1</sub>) − V<sub>φ</sub>(*s*<sub>t</sub>)
+<span class="eq-w">What actually happened one step later (the reward plus the critic’s view of the new state), minus what the critic predicted before acting. Positive means “better than expected”.</span>
+</div>
 
-θ ← θ + α<sub>θ</sub> δ<sub>t</sub> ∇log π<sub>θ</sub>(*a*<sub>t</sub> | *s*<sub>t</sub>),  φ ← φ + α<sub>φ</sub> δ<sub>t</sub> ∇V<sub>φ</sub>(*s*<sub>t</sub>).
+<div class="eq" markdown="1">
+<span class="eq-k">One actor-critic step</span>
+θ ← θ + α<sub>θ</sub> δ<sub>t</sub> ∇log π<sub>θ</sub>(*a*<sub>t</sub> ∣ *s*<sub>t</sub>),  φ ← φ + α<sub>φ</sub> δ<sub>t</sub> ∇V<sub>φ</sub>(*s*<sub>t</sub>)
+<span class="eq-w">The same surprise δ drives both updates. The actor makes the action it took more likely if δ > 0 and less likely if δ < 0. The critic nudges its prediction for this state towards what actually happened.</span>
+</div>
 
-𝔼[δ<sub>t</sub> | *s*<sub>t</sub>, *a*<sub>t</sub>] = A<sup>π</sup>(*s*<sub>t</sub>, *a*<sub>t</sub>) when V<sub>φ</sub> = V<sup>π</sup>, so with a perfect critic this is an unbiased advantage with only one step of randomness in it. With an imperfect critic it is biased. This is generalised policy iteration again: the critic evaluates, the actor improves, both at once.
+𝔼[δ<sub>t</sub> ∣ *s*<sub>t</sub>, *a*<sub>t</sub>] = A<sup>π</sup>(*s*<sub>t</sub>, *a*<sub>t</sub>) when V<sub>φ</sub> = V<sup>π</sup>, so with a perfect critic this is an unbiased advantage with only one step of randomness in it. With an imperfect critic it is biased. This is generalised policy iteration again: the critic evaluates, the actor improves, both at once.
 
 <figure class="plate"><div class="fig" data-fig="ac"><noscript>Actor-critic: the actor (policy) sends actions to the environment; the critic (value function) receives states and rewards, computes the TD error, and sends it to both the actor (as the advantage) and itself (as the regression error).</noscript></div><figcaption><b>Actor and critic.</b> The TD error is both the critic’s regression error and the actor’s advantage signal.</figcaption></figure>
 
@@ -33,7 +41,7 @@ A **vectorised environment** steps *N* copies together and returns batched array
 
 The combined loss for a shared-trunk network, per batch:
 
-L = −𝔼[Â<sub>t</sub> log π<sub>θ</sub>(*a*<sub>t</sub> | *s*<sub>t</sub>)] + *c*<sub>v</sub> 𝔼[(V<sub>φ</sub>(*s*<sub>t</sub>) − V̂<sub>t</sub><sup>target</sup>)²] − *c*<sub>e</sub> 𝔼[H(π<sub>θ</sub>(· | *s*<sub>t</sub>))],
+L = −𝔼[Â<sub>t</sub> log π<sub>θ</sub>(*a*<sub>t</sub> ∣ *s*<sub>t</sub>)] + *c*<sub>v</sub> 𝔼[(V<sub>φ</sub>(*s*<sub>t</sub>) − V̂<sub>t</sub><sup>target</sup>)²] − *c*<sub>e</sub> 𝔼[H(π<sub>θ</sub>(· ∣ *s*<sub>t</sub>))],
 
 with typical *c*<sub>v</sub> = 0.5 and *c*<sub>e</sub> = 0.01. Advantages are treated as constants (`.detach()`) in the policy term. Whether to share a trunk is a trade-off: sharing halves the computation and lets the value loss shape the features, but the two losses can interfere. Continuous-control implementations usually keep separate networks, and Atari ones usually share a CNN.
 
@@ -50,7 +58,11 @@ Gymnasium reports the two separately (`terminated`, `truncated`). If you treat t
 
 Between δ<sub>t</sub> (low variance, biased by the critic) and G<sub>t</sub> − V(*s*<sub>t</sub>) (unbiased, high variance) lie the *k*-step advantages Â<sub>t</sub><sup>(k)</sup> = Σ<sub>l=0</sub><sup>k−1</sup> γ<sup>l</sup>δ<sub>t+l</sub>. **GAE** (Schulman et al. 2016) averages all of them with weights (1 − λ)λ<sup>k−1</sup>, which telescopes into a single sum:
 
-Â<sub>t</sub><sup>GAE(γ, λ)</sup> = Σ<sub>l≥0</sub> (γλ)<sup>l</sup> δ<sub>t+l</sub>.
+<div class="eq" markdown="1">
+<span class="eq-k">Generalised advantage estimation</span>
+Â<sub>t</sub><sup>GAE(γ, λ)</sup> = Σ<sub>l≥0</sub> (γλ)<sup>l</sup> δ<sub>t+l</sub>
+<span class="eq-w">Add up the critic’s surprises from now on, each one discounted a little more than the last. λ sets how far ahead you keep listening: λ = 0 hears only the first surprise, λ = 1 hears all of them.</span>
+</div>
 
 λ = 0 gives δ<sub>t</sub>; λ = 1 gives G<sub>t</sub> − V(*s*<sub>t</sub>). It is TD(λ) (Chapter 5) applied to advantages. It is computed backwards in one pass: Â<sub>t</sub> = δ<sub>t</sub> + γλ Â<sub>t+1</sub>, with the recursion cut at every episode boundary. The critic’s regression target is Â<sub>t</sub> + V(*s*<sub>t</sub>), the λ-return.
 
@@ -165,9 +177,13 @@ Each entry is “average gap between right and left ± noise of the individual e
 
 **IMPALA** (Espeholt et al. 2018) separates many actors that only generate trajectories from a central GPU learner. Actors use a slightly stale copy of the policy *μ*, so the learner’s data are off-policy by a few updates. **V-trace** corrects for this with truncated importance weights. The value target for state *s* is
 
-*v*<sub>s</sub> = V(*s*) + Σ<sub>t≥s</sub> γ<sup>t−s</sup> (∏<sub>i=s</sub><sup>t−1</sup> *c*<sub>i</sub>) ρ<sub>t</sub> δ<sub>t</sub>,  ρ<sub>t</sub> = min(ρ̄, π(*a*<sub>t</sub>|*s*<sub>t</sub>)/μ(*a*<sub>t</sub>|*s*<sub>t</sub>)),  *c*<sub>i</sub> = min(*c̄*, π/μ),
+<div class="eq" markdown="1">
+<span class="eq-k">The V-trace target</span>
+*v*<sub>s</sub> = V(*s*) + Σ<sub>t≥s</sub> γ<sup>t−s</sup> (∏<sub>i=s</sub><sup>t−1</sup> *c*<sub>i</sub>) ρ<sub>t</sub> δ<sub>t</sub>,  ρ<sub>t</sub> = min(ρ̄, π(*a*<sub>t</sub>∣*s*<sub>t</sub>)/μ(*a*<sub>t</sub>∣*s*<sub>t</sub>)),  *c*<sub>i</sub> = min(*c̄*, π/μ)
+<span class="eq-w">An n-step return built from TD errors, where each error is reweighted by how much more the current policy π likes the action than the slightly stale actor μ did — with every weight capped at 1, so no single sample can dominate.</span>
+</div>
 
-usually with ρ̄ = *c̄* = 1. Truncating the weights at 1 bounds the variance that made ordinary importance sampling explode in Chapter 6, at the price of a small bias towards *μ*’s values. If π = μ, V-trace reduces to the n-step return. IMPALA also introduced the residual CNN encoder that became a default for pixel-based RL (Chapter 19).
+Usually ρ̄ = *c̄* = 1. Truncating the weights at 1 bounds the variance that made ordinary importance sampling explode in Chapter 6, at the price of a small bias towards *μ*’s values. If π = μ, V-trace reduces to the n-step return. IMPALA also introduced the residual CNN encoder that became a default for pixel-based RL (Chapter 19).
 
 ## Phasic policy gradient
 
@@ -191,7 +207,7 @@ Sharing a trunk between actor and critic causes interference, and separating the
 
 ## Check Yourself
 
-<details class="check"><summary>When is the one-step TD error an unbiased estimate of the advantage?</summary><p>When the critic equals V^π exactly: then 𝔼[r + γV(s′) − V(s) | s, a] = Q^π(s, a) − V^π(s) = A^π(s, a).</p></details>
+<details class="check"><summary>When is the one-step TD error an unbiased estimate of the advantage?</summary><p>When the critic equals V^π exactly: then 𝔼[r + γV(s′) − V(s) ∣ s, a] = Q^π(s, a) − V^π(s) = A^π(s, a).</p></details>
 <details class="check"><summary>A CartPole agent's episodes are truncated at 500 steps. What goes wrong if truncation is treated as termination?</summary><p>The critic is told that the value after step 500 is zero, so it learns that states late in an episode are worth little. The observation doesn't include time, so the same states look worthless or valuable at random. The resulting noisy, biased advantages slow or destabilise learning — especially once the agent is good enough to reach the time limit regularly.</p></details>
 <details class="check"><summary>Why compute GAE backwards?</summary><p>Â_t = δ_t + γλÂ_{t+1}: each advantage needs the next one, so one backward pass computes all of them in O(T).</p></details>
 <details class="check"><summary>What does truncating V-trace's importance weights at 1 buy, and what does it cost?</summary><p>It bounds the variance from products of ratios (no explosion when π favours actions μ rarely took). The cost is bias: the values learned lie somewhere between V^π and V^μ.</p></details>

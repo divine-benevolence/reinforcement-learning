@@ -106,7 +106,7 @@ Early in training, Q-learning is drawn to the bad action most of the time, becau
 
 Q-learning is off-policy without any correction because its one-step target doesn’t depend on which action the behaviour policy takes next. Methods that use **multi-step returns** do: a return collected under behaviour policy *b* has the wrong distribution for evaluating target policy π. **Importance sampling** reweights each return by how much more (or less) likely the trajectory is under π:
 
-ρ<sub>t:T−1</sub> = ∏<sub>k=t</sub><sup>T−1</sup> π(*A*<sub>k</sub> | *S*<sub>k</sub>) / *b*(*A*<sub>k</sub> | *S*<sub>k</sub>).
+ρ<sub>t:T−1</sub> = ∏<sub>k=t</sub><sup>T−1</sup> π(*A*<sub>k</sub> ∣ *S*<sub>k</sub>) / *b*(*A*<sub>k</sub> ∣ *S*<sub>k</sub>).
 
 The transition probabilities cancel, so no model is needed. Two estimators:
 
@@ -151,7 +151,7 @@ run 2: ordinary IS   0.44    0.83    0.76   | weighted IS 1.00  1.00  1.00
 
 Each row shows the estimate after 100, 10,000 and 100,000 episodes. Ordinary IS is unbiased in theory, but after 100,000 episodes its three runs still read 0.91, 0.74 and 0.76. Rare long episodes carry ratios of 2<sup>length</sup> and dominate the sum. Weighted IS is exactly right from the start here, because every episode the target policy could have produced has return 1.
 
-The same ratio is at the heart of modern policy optimisation. PPO’s probability ratio π<sub>θ</sub>(*a* | *s*) / π<sub>old</sub>(*a* | *s*) is a one-step importance weight. Clipping it (Chapter 10) is a blunt but effective way to stop it from blowing up, as ordinary IS does here. V-trace (Chapter 9), Retrace and tree-backup are multi-step off-policy methods that truncate or avoid the products.
+The same ratio is at the heart of modern policy optimisation. PPO’s probability ratio π<sub>θ</sub>(*a* ∣ *s*) / π<sub>old</sub>(*a* ∣ *s*) is a one-step importance weight. Clipping it (Chapter 10) is a blunt but effective way to stop it from blowing up, as ordinary IS does here. V-trace (Chapter 9), Retrace and tree-backup are multi-step off-policy methods that truncate or avoid the products.
 
 ## From tables to networks
 
@@ -172,7 +172,7 @@ Tabular methods need one entry per state-action pair, and they cannot generalise
 <details class="check"><summary>Expected SARSA with a greedy target policy is which algorithm?</summary><p>Q-learning: the expectation under a greedy policy is the max.</p></details>
 <details class="check"><summary>Why does Q-learning get a lower return than SARSA during training on the cliff, even though it learns a better policy?</summary><p>It acts ε-greedily along the cliff edge, so its random actions sometimes step off the cliff (−100). SARSA's values include the effect of those random actions, so it stays further away.</p></details>
 <details class="check"><summary>Why is no importance-sampling correction needed for one-step Q-learning?</summary><p>The target R + γ maxₐ Q(S′, a) depends only on the observed transition (S, A, R, S′), whose distribution given (S, A) doesn't depend on the policy. The behaviour policy only decides which (S, A) pairs get updated.</p></details>
-<details class="check"><summary>What does PPO's probability ratio have in common with importance sampling?</summary><p>It is a one-step importance weight, π_θ(a|s) / π_old(a|s), that corrects for data collected under the old policy. Clipping it limits the variance and the size of the policy change.</p></details>
+<details class="check"><summary>What does PPO's probability ratio have in common with importance sampling?</summary><p>It is a one-step importance weight, π_θ(a∣s) / π_old(a∣s), that corrects for data collected under the old policy. Clipping it limits the variance and the size of the policy change.</p></details>
 
 ## References
 

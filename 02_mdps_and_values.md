@@ -18,10 +18,10 @@ related:
 A (finite) **Markov decision process** is a tuple (𝒮, 𝒜, *p*, γ) together with a start-state distribution:
 
 - 𝒮, a set of **states**; 𝒜(*s*), the **actions** available in state *s*;
-- *p*(*s*′, *r* | *s*, *a*), the probability of landing in state *s*′ with reward *r* after taking *a* in *s* — the **dynamics**, which include both the transition probabilities *p*(*s*′ | *s*, *a*) and the reward distribution;
+- *p*(*s*′, *r* ∣ *s*, *a*), the probability of landing in state *s*′ with reward *r* after taking *a* in *s* — the **dynamics**, which include both the transition probabilities *p*(*s*′ ∣ *s*, *a*) and the reward distribution;
 - γ ∈ [0, 1], the **discount factor**.
 
-The defining assumption is the **Markov property**: the next state and reward depend only on the current state and action, not on how the agent got there. *p*(*s*ₜ₊₁, *r*ₜ₊₁ | *s*ₜ, *a*ₜ, *s*ₜ₋₁, *a*ₜ₋₁, …) = *p*(*s*ₜ₊₁, *r*ₜ₊₁ | *s*ₜ, *a*ₜ). It is a property of how you *define* the state: a single Atari frame is not Markov (no velocity), four stacked frames nearly are; the prompt plus all tokens so far is exactly Markov for a language model.
+The defining assumption is the **Markov property**: the next state and reward depend only on the current state and action, not on how the agent got there. *p*(*s*ₜ₊₁, *r*ₜ₊₁ ∣ *s*ₜ, *a*ₜ, *s*ₜ₋₁, *a*ₜ₋₁, …) = *p*(*s*ₜ₊₁, *r*ₜ₊₁ ∣ *s*ₜ, *a*ₜ). It is a property of how you *define* the state: a single Atari frame is not Markov (no velocity), four stacked frames nearly are; the prompt plus all tokens so far is exactly Markov for a language model.
 
 <figure class="plate"><div class="fig" data-fig="mdp"><noscript>The recycling robot MDP: two states (high and low battery); actions search, wait and recharge; search with a high battery stays high with probability α; search with a low battery risks running flat (probability 1−β) and being rescued with reward −3.</noscript></div><figcaption><b>The recycling robot</b> (Sutton &amp; Barto, Example 3.3). Click an action to see its transitions and rewards.</figcaption></figure>
 
@@ -58,13 +58,13 @@ Reward design is where most real RL projects spend their effort, in both worlds:
 
 ## Policies and value functions
 
-A **policy** π(*a* | *s*) gives a probability for each action in each state; a deterministic policy is the special case with all probability on one action. Given a policy, three value functions describe its consequences:
+A **policy** π(*a* ∣ *s*) gives a probability for each action in each state; a deterministic policy is the special case with all probability on one action. Given a policy, three value functions describe its consequences:
 
-- **State value:** V<sup>π</sup>(*s*) = 𝔼<sub>π</sub>[*G*ₜ | *s*ₜ = *s*] — expected return starting in *s* and following π.
-- **Action value:** Q<sup>π</sup>(*s*, *a*) = 𝔼<sub>π</sub>[*G*ₜ | *s*ₜ = *s*, *a*ₜ = *a*] — take *a* first, then follow π.
+- **State value:** V<sup>π</sup>(*s*) = 𝔼<sub>π</sub>[*G*ₜ ∣ *s*ₜ = *s*] — expected return starting in *s* and following π.
+- **Action value:** Q<sup>π</sup>(*s*, *a*) = 𝔼<sub>π</sub>[*G*ₜ ∣ *s*ₜ = *s*, *a*ₜ = *a*] — take *a* first, then follow π.
 - **Advantage:** A<sup>π</sup>(*s*, *a*) = Q<sup>π</sup>(*s*, *a*) − V<sup>π</sup>(*s*) — how much better *a* is than the policy’s average action in *s*. By construction 𝔼<sub>a∼π</sub>[A<sup>π</sup>(*s*, *a*)] = 0.
 
-They are tied together by V<sup>π</sup>(*s*) = Σₐ π(*a* | *s*) Q<sup>π</sup>(*s*, *a*) and Q<sup>π</sup>(*s*, *a*) = Σ *p*(*s*′, *r* | *s*, *a*) [*r* + γ V<sup>π</sup>(*s*′)].
+They are tied together by V<sup>π</sup>(*s*) = Σₐ π(*a* ∣ *s*) Q<sup>π</sup>(*s*, *a*) and Q<sup>π</sup>(*s*, *a*) = Σ *p*(*s*′, *r* ∣ *s*, *a*) [*r* + γ V<sup>π</sup>(*s*′)].
 
 <figure class="plate"><div class="fig" data-fig="values"><noscript>A gridworld showing optimal state values V*, action values Q* and the optimal policy as arrows, with a slip-probability control.</noscript></div><figcaption><b>Values on a gridworld.</b> Toggle between V*, Q* and the greedy policy; add slip and watch the optimal route change.</figcaption></figure>
 
@@ -74,9 +74,9 @@ Why do algorithms care which one they estimate? Q lets you act without a model (
 
 Substituting the recursion *G*ₜ = *r*ₜ₊₁ + γ*G*ₜ₊₁ into the definition of V<sup>π</sup> gives the **Bellman expectation equation**:
 
-V<sup>π</sup>(*s*) = Σₐ π(*a* | *s*) Σ<sub>*s*′, *r*</sub> *p*(*s*′, *r* | *s*, *a*) [ *r* + γ V<sup>π</sup>(*s*′) ]
+V<sup>π</sup>(*s*) = Σₐ π(*a* ∣ *s*) Σ<sub>*s*′, *r*</sub> *p*(*s*′, *r* ∣ *s*, *a*) [ *r* + γ V<sup>π</sup>(*s*′) ]
 
-For a finite MDP this is a system of |𝒮| *linear* equations. In matrix form, with **P**<sup>π</sup> the state-to-state transition matrix under π and **r**<sup>π</sup> the expected one-step reward from each state, **v** = **r**<sup>π</sup> + γ**P**<sup>π</sup>**v**, so **v** = (**I** − γ**P**<sup>π</sup>)⁻¹ **r**<sup>π</sup>. For the recycling robot, with made-up parameters, we can evaluate a policy exactly — and, because there are only 2 × 3 = 6 deterministic policies, find the best one by checking them all:
+For a finite MDP this is a system of &#124;𝒮&#124; *linear* equations. In matrix form, with **P**<sup>π</sup> the state-to-state transition matrix under π and **r**<sup>π</sup> the expected one-step reward from each state, **v** = **r**<sup>π</sup> + γ**P**<sup>π</sup>**v**, so **v** = (**I** − γ**P**<sup>π</sup>)⁻¹ **r**<sup>π</sup>. For the recycling robot, with made-up parameters, we can evaluate a policy exactly — and, because there are only 2 × 3 = 6 deterministic policies, find the best one by checking them all:
 
 ```python
 import itertools
@@ -120,7 +120,7 @@ high->wait   low->wait      V(high) =  10.00, V(low) =  10.00
 high->wait   low->recharge  V(high) =  10.00, V(low) =   9.00
 ```
 
-With these numbers, “search when the battery is high, recharge when it is low” has the highest value in both states at once (16.95 and 15.25): searching on a low battery risks the −3 rescue too often to be worth it. The best policy is the one whose values are highest in *every* state at once — such a policy always exists in a finite MDP. Direct inversion costs O(|𝒮|³), which is why Chapter 3 solves the same equations iteratively, and why larger problems need sampling (Chapters 5–6) and function approximation (Chapter 7).
+With these numbers, “search when the battery is high, recharge when it is low” has the highest value in both states at once (16.95 and 15.25): searching on a low battery risks the −3 rescue too often to be worth it. The best policy is the one whose values are highest in *every* state at once — such a policy always exists in a finite MDP. Direct inversion costs O(&#124;𝒮&#124;³), which is why Chapter 3 solves the same equations iteratively, and why larger problems need sampling (Chapters 5–6) and function approximation (Chapter 7).
 
 ## Optimality
 
@@ -134,7 +134,7 @@ In a **partially observable MDP** the agent receives observations *o*ₜ that ca
 
 ## Key Takeaways
 
-- An MDP is states, actions, dynamics p(s′, r | s, a) and a discount; the Markov property is a property of the state you choose.
+- An MDP is states, actions, dynamics p(s′, r ∣ s, a) and a discount; the Markov property is a property of the state you choose.
 - Distinguish termination (no future) from truncation (a time limit): bootstrapping depends on it.
 - The return G = r + γG′; γ sets an effective horizon of about 1/(1 − γ).
 - V, Q and the advantage A = Q − V measure a policy’s expected return; A averages to zero under the policy.
@@ -144,7 +144,7 @@ In a **partially observable MDP** the agent receives observations *o*ₜ that ca
 ## Check Yourself
 
 <details class="check"><summary>With γ = 0.95, roughly how many steps ahead does the agent effectively look?</summary><p>About 1/(1 − 0.95) = 20 steps.</p></details>
-<details class="check"><summary>Why is 𝔼<sub>a∼π</sub>[A<sup>π</sup>(s, a)] = 0?</summary><p>Because Σₐ π(a | s) Q<sup>π</sup>(s, a) = V<sup>π</sup>(s), so Σₐ π(a | s) [Q<sup>π</sup>(s, a) − V<sup>π</sup>(s)] = V<sup>π</sup>(s) − V<sup>π</sup>(s) = 0.</p></details>
+<details class="check"><summary>Why is 𝔼<sub>a∼π</sub>[A<sup>π</sup>(s, a)] = 0?</summary><p>Because Σₐ π(a ∣ s) Q<sup>π</sup>(s, a) = V<sup>π</sup>(s), so Σₐ π(a ∣ s) [Q<sup>π</sup>(s, a) − V<sup>π</sup>(s)] = V<sup>π</sup>(s) − V<sup>π</sup>(s) = 0.</p></details>
 <details class="check"><summary>A robot episode is cut off after 1,000 steps while it is still walking well. Should the value target at that step bootstrap from V(s′)?</summary><p>Yes. The time limit is truncation, not a real terminal state; the robot’s future still has value, so the target should be r + γV(s′).</p></details>
 <details class="check"><summary>Why can potential-based shaping not change the optimal policy?</summary><p>The shaping terms γΦ(s′) − Φ(s) telescope along any trajectory, adding the same amount (−Φ(s₀) plus a vanishing tail) to the return of every policy from a given start state, so the ranking of policies is unchanged.</p></details>
 

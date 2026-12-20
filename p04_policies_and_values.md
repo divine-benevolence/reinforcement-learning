@@ -17,13 +17,13 @@ We have the setting (Step 2) and the goal — the <span class="term" data-t="ret
 
 A <dfn id="c-policy">policy</dfn>, written π (pi), is the agent’s rule for picking an action in each <span class="term" data-t="state">state</span>. It is everything the agent “knows how to do”. A gridworld policy can be drawn as one arrow per square; a robot’s policy is a neural network from sensor readings to motor commands; a language model’s policy is the network’s distribution over the next token.
 
-A policy can be deterministic — always the same action in the same state, written *a* = π(*s*) — or random. A <dfn id="c-stochastic-policy">stochastic policy</dfn> gives a probability for every action: π(*a* | *s*) is the probability of choosing *a* in state *s*. “Turn left with probability 0.7, right with 0.3.” Stochastic policies matter for three reasons: they explore automatically (Step 6); in games against opponents, being predictable can be exploited; and they make the policy a smooth, differentiable function of network parameters — which is what lets us train it with gradients (Step 11). Every language model is a stochastic policy.
+A policy can be deterministic — always the same action in the same state, written *a* = π(*s*) — or random. A <dfn id="c-stochastic-policy">stochastic policy</dfn> gives a probability for every action: π(*a* ∣ *s*) is the probability of choosing *a* in state *s*. “Turn left with probability 0.7, right with 0.3.” Stochastic policies matter for three reasons: they explore automatically (Step 6); in games against opponents, being predictable can be exploited; and they make the policy a smooth, differentiable function of network parameters — which is what lets us train it with gradients (Step 11). Every language model is a stochastic policy.
 
 ## How good is a state?
 
 Suppose the agent follows policy π from state *s* onward. The return it will get is random — the policy may be random, the environment is random — but it has an average. The <dfn id="c-state-value">state-value function</dfn> of π is that average:
 
-V^π(*s*) = 𝔼_π[ *G*ₜ | *S*ₜ = *s* ]
+V^π(*s*) = 𝔼_π[ *G*ₜ ∣ *S*ₜ = *s* ]
 
 “The return you can expect if you start in *s* and follow π.” A high value means a good place to be — for this policy. Values depend on the policy: the square next to the pit is fine for a careful agent and terrible for a random one.
 
@@ -31,9 +31,9 @@ V^π(*s*) = 𝔼_π[ *G*ₜ | *S*ₜ = *s* ]
 
 Often we want to compare actions, not states. The <dfn id="c-action-value">action-value function</dfn> answers “what if I take action *a* now, then follow π?”:
 
-Q^π(*s*, *a*) = 𝔼_π[ *G*ₜ | *S*ₜ = *s*, *A*ₜ = *a* ]
+Q^π(*s*, *a*) = 𝔼_π[ *G*ₜ ∣ *S*ₜ = *s*, *A*ₜ = *a* ]
 
-V and Q are tightly linked. V is just Q averaged over what the policy would do: V^π(*s*) = Σₐ π(*a* | *s*) Q^π(*s*, *a*).
+V and Q are tightly linked. V is just Q averaged over what the policy would do: V^π(*s*) = Σₐ π(*a* ∣ *s*) Q^π(*s*, *a*).
 
 ## Better than usual: the advantage
 
@@ -94,7 +94,7 @@ Is there a best policy? Yes. Say policy π is at least as good as π′ if its v
 
 <div class="recap"><span class="rk">So far</span>
 <ol>
-<li>A <b>policy</b> π maps states to actions; a <b>stochastic policy</b> gives probabilities π(a | s).</li>
+<li>A <b>policy</b> π maps states to actions; a <b>stochastic policy</b> gives probabilities π(a ∣ s).</li>
 <li>The <b>state value</b> V^π(s) is the expected return from s under π; the <b>action value</b> Q^π(s, a) is the expected return after taking a first.</li>
 <li>The <b>advantage</b> A = Q − V says how much better than average an action is — the signal modern algorithms push on.</li>
 <li>The <b>greedy</b> action maximises Q. An <b>optimal policy</b> π* beats or ties every other policy in every state; being greedy with respect to Q* is optimal.</li>
@@ -106,8 +106,8 @@ Is there a best policy? Yes. Say policy π is at least as good as π′ if its v
 
 ## Key Takeaways
 
-- The policy π is the agent's behaviour: deterministic (a = π(s)) or stochastic (π(a | s)). LLMs are stochastic policies.
-- V^π(s) is the expected return from s under π; Q^π(s, a) the expected return after taking a first; V = Σₐ π(a|s) Q(s, a).
+- The policy π is the agent's behaviour: deterministic (a = π(s)) or stochastic (π(a ∣ s)). LLMs are stochastic policies.
+- V^π(s) is the expected return from s under π; Q^π(s, a) the expected return after taking a first; V = Σₐ π(a∣s) Q(s, a).
 - The advantage A = Q − V removes how good the state is and isolates the merit of the action.
 - Greedy = pick argmax Q. Greedy with respect to Q* is optimal, so finding Q* solves the MDP.
 - Values always belong to a policy: change the policy and the values change.

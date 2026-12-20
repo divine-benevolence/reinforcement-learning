@@ -17,7 +17,7 @@ Step 4 defined <span class="term" data-t="state-value">V</span> and <span class=
 
 Start from the return’s recursion (Step 3): *G*ₜ = *R*ₜ₊₁ + γ*G*ₜ₊₁. Take expectations under policy π, starting from state *s*:
 
-V^π(*s*) = Σₐ π(*a* | *s*) Σ_{*s*′, *r*} p(*s*′, *r* | *s*, *a*) [ *r* + γ V^π(*s*′) ]
+V^π(*s*) = Σₐ π(*a* ∣ *s*) Σ_{*s*′, *r*} p(*s*′, *r* ∣ *s*, *a*) [ *r* + γ V^π(*s*′) ]
 
 Read it right to left. For each place *s*′ you might land, the value of being there is the reward on the way plus the discounted value of *s*′. Average over where the <span class="term" data-t="transition">transition</span> might send you, then over which action the policy picks. That self-consistency condition is the <dfn id="c-bellman-equation">Bellman equation</dfn> (for V^π; there is a matching one for Q^π). It is not an algorithm yet — it is a statement every true value function must satisfy, a system of one equation per state.
 
@@ -29,14 +29,14 @@ Its power is **locality**: the value of a state depends only on the values of it
 
 For the <span class="term" data-t="optimal-policy">optimal policy</span> the average over actions becomes a max — the best policy takes the best action:
 
-V*(*s*) = maxₐ Σ_{*s*′, *r*} p(*s*′, *r* | *s*, *a*) [ *r* + γ V*(*s*′) ]  
-Q*(*s*, *a*) = Σ_{*s*′, *r*} p(*s*′, *r* | *s*, *a*) [ *r* + γ maxₐ′ Q*(*s*′, *a*′) ]
+V*(*s*) = maxₐ Σ_{*s*′, *r*} p(*s*′, *r* ∣ *s*, *a*) [ *r* + γ V*(*s*′) ]  
+Q*(*s*, *a*) = Σ_{*s*′, *r*} p(*s*′, *r* ∣ *s*, *a*) [ *r* + γ maxₐ′ Q*(*s*′, *a*′) ]
 
 This is the <dfn id="c-bellman-optimality">Bellman optimality equation</dfn>. Its solution is unique, and acting greedily with respect to it is optimal. Remember the Q* version: Q-learning (Step 8) and DQN (Step 10) are nothing but ways of solving it from samples.
 
 ## When you know the rules
 
-All of these equations contain p(*s*′, *r* | *s*, *a*). If the agent knows that function — the rules of the world — it has a <dfn id="c-model">model</dfn> of the environment: something that predicts the next state and reward for any state and action. Board games and simulators come with models; the real world does not.
+All of these equations contain p(*s*′, *r* ∣ *s*, *a*). If the agent knows that function — the rules of the world — it has a <dfn id="c-model">model</dfn> of the environment: something that predicts the next state and reward for any state and action. Board games and simulators come with models; the real world does not.
 
 Given a model, the Bellman equations can be solved without ever acting. The family of methods that does this — breaking the problem into overlapping one-step subproblems and reusing their solutions — is <dfn id="c-dynamic-programming">dynamic programming</dfn> (DP), from Richard Bellman’s work in the 1950s. Three algorithms are worth knowing.
 
@@ -130,9 +130,9 @@ Using a model to compute a good policy without acting in the real environment is
 
 ## Key Takeaways
 
-- Bellman equation: V^π(s) = Σₐ π(a|s) Σ p(s′, r|s, a)[r + γV^π(s′)] — values are consistent with their one-step successors.
+- Bellman equation: V^π(s) = Σₐ π(a∣s) Σ p(s′, r∣s, a)[r + γV^π(s′)] — values are consistent with their one-step successors.
 - The optimality version takes a max over actions; its solution Q* gives the optimal policy by acting greedily.
-- A model is p(s′, r | s, a). With one, dynamic programming solves the Bellman equations exactly by repeated sweeps (backups).
+- A model is p(s′, r ∣ s, a). With one, dynamic programming solves the Bellman equations exactly by repeated sweeps (backups).
 - Policy evaluation → V^π; policy iteration = evaluate + improve until stable; value iteration = apply the optimality update directly.
 - Generalized policy iteration — evaluate, improve, repeat — is the template for almost all of RL.
 - Planning needs a model and tractable state spaces; most real problems have neither, which is why the agent must learn from experience.
@@ -140,7 +140,7 @@ Using a model to compute a good policy without acting in the real environment is
 ## Check Yourself
 
 <details class="check"><summary>In the gridworld with γ = 0.9 and no slip, the ★ is 10 moves from the start and pays +1 on entry. What is V*(start), and why?</summary><p>0.9⁹ ≈ 0.387. The reward arrives on the 10th move, so it is discounted nine times.</p></details>
-<details class="check"><summary>What does dynamic programming need that a real robot usually does not have?</summary><p>A model: the transition probabilities p(s′, r | s, a) for every state and action.</p></details>
+<details class="check"><summary>What does dynamic programming need that a real robot usually does not have?</summary><p>A model: the transition probabilities p(s′, r ∣ s, a) for every state and action.</p></details>
 <details class="check"><summary>What is the difference between policy iteration and value iteration?</summary><p>Policy iteration fully evaluates the current policy before improving it. Value iteration does a single max-backup per sweep, combining a truncated evaluation with an improvement.</p></details>
 <details class="check"><summary>Why does value iteration converge more slowly when γ is close to 1?</summary><p>Each sweep shrinks the error by a factor of γ. At γ = 0.99 the error falls by only 1% per sweep, so many more sweeps are needed.</p></details>
 

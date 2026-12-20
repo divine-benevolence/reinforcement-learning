@@ -23,7 +23,7 @@ The standard measure of how different two probability distributions are is the <
 
 KL(*p* ‖ *q*) = Σₓ *p*(*x*) log [ *p*(*x*) / *q*(*x*) ]
 
-It is zero exactly when the distributions are equal and grows as they differ. It is not symmetric: KL(*p* ‖ *q*) ≠ KL(*q* ‖ *p*) in general. For two policies, the KL between π<sub>old</sub>(· | *s*) and π<sub>new</sub>(· | *s*), averaged over the states in the batch, measures how much the update changed behaviour — in units of the policy’s own probabilities, not of its parameters. That matters: a tiny change to one weight can swing a softmax from 50/50 to 99/1, while a large change elsewhere might do nothing.
+It is zero exactly when the distributions are equal and grows as they differ. It is not symmetric: KL(*p* ‖ *q*) ≠ KL(*q* ‖ *p*) in general. For two policies, the KL between π<sub>old</sub>(· ∣ *s*) and π<sub>new</sub>(· ∣ *s*), averaged over the states in the batch, measures how much the update changed behaviour — in units of the policy’s own probabilities, not of its parameters. That matters: a tiny change to one weight can swing a softmax from 50/50 to 99/1, while a large change elsewhere might do nothing.
 
 ## Trust regions and TRPO
 
@@ -35,7 +35,7 @@ A <dfn id="c-trust-region">trust region</dfn> is a neighbourhood of the current 
 
 To estimate a new policy’s performance from old data, reweight by how much more likely each action is under the new policy — <span class="term" data-t="importance-sampling">importance sampling</span> again, as in Step 8. The weight is the <dfn id="c-probability-ratio">probability ratio</dfn>:
 
-*r*ₜ(θ) = π<sub>θ</sub>(*a*ₜ | *s*ₜ) / π<sub>θ<sub>old</sub></sub>(*a*ₜ | *s*ₜ)
+*r*ₜ(θ) = π<sub>θ</sub>(*a*ₜ ∣ *s*ₜ) / π<sub>θ<sub>old</sub></sub>(*a*ₜ ∣ *s*ₜ)
 
 It is 1 before any update. The *surrogate objective* 𝔼[*r*ₜ(θ) Âₜ] estimates the new policy’s improvement over the old one, and at θ = θ<sub>old</sub> its gradient is exactly the policy gradient (because ∇*r* = *r* ∇ log π and *r* = 1). Maximise it without limit, though, and nothing stops *r* from running to 100 for one lucky action.
 

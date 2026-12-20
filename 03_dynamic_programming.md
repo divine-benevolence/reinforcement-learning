@@ -21,11 +21,11 @@ Chapter 2 wrote V<sup>π</sup> as the solution of the Bellman expectation equati
 
 Two operators on value functions do all the work. For a policy π, the **Bellman expectation operator** is
 
-(𝒯<sup>π</sup>V)(*s*) = Σₐ π(*a* | *s*) Σ<sub>*s*′,*r*</sub> *p*(*s*′, *r* | *s*, *a*) [*r* + γV(*s*′)],
+(𝒯<sup>π</sup>V)(*s*) = Σₐ π(*a* ∣ *s*) Σ<sub>*s*′,*r*</sub> *p*(*s*′, *r* ∣ *s*, *a*) [*r* + γV(*s*′)],
 
 and the **Bellman optimality operator** replaces the average over actions with a max:
 
-(𝒯*V)(*s*) = maxₐ Σ<sub>*s*′,*r*</sub> *p*(*s*′, *r* | *s*, *a*) [*r* + γV(*s*′)].
+(𝒯*V)(*s*) = maxₐ Σ<sub>*s*′,*r*</sub> *p*(*s*′, *r* ∣ *s*, *a*) [*r* + γV(*s*′)].
 
 V<sup>π</sup> is the unique fixed point of 𝒯<sup>π</sup>, and V* is the unique fixed point of 𝒯*.
 
@@ -39,7 +39,7 @@ Each application shrinks the distance between any two estimates by at least a fa
 
 ## Policy evaluation, improvement and iteration
 
-**Iterative policy evaluation** applies 𝒯<sup>π</sup> repeatedly: V ← 𝒯<sup>π</sup>V, sweep after sweep, until the values stop changing. It computes V<sup>π</sup> without the O(|𝒮|³) matrix inversion of Chapter 2.
+**Iterative policy evaluation** applies 𝒯<sup>π</sup> repeatedly: V ← 𝒯<sup>π</sup>V, sweep after sweep, until the values stop changing. It computes V<sup>π</sup> without the O(&#124;𝒮&#124;³) matrix inversion of Chapter 2.
 
 **Policy improvement** rests on one theorem. If, for all states, choosing the greedy action π′(*s*) = argmaxₐ Q<sup>π</sup>(*s*, *a*) is at least as good as following π, then π′ is at least as good as π everywhere — and strictly better somewhere unless π is already optimal. Acting greedily with respect to your current values can never make things worse.
 
@@ -118,8 +118,8 @@ Sutton and Barto call this pattern **generalised policy iteration (GPI)**, and i
 
 DP needs two things RL problems rarely provide:
 
-1. **A known model.** Real environments — a robot’s physics, a human rater — don’t come with *p*(*s*′, *r* | *s*, *a*). Chapters 5–6 replace expectations with samples; Chapter 12 learns a model.
-2. **A small state space.** Each sweep costs O(|𝒮|²|𝒜|). Bellman’s *curse of dimensionality*: the number of states grows exponentially with the number of state variables — ten variables with 100 values each is 10²⁰ states. Chapter 7 replaces tables with function approximation.
+1. **A known model.** Real environments — a robot’s physics, a human rater — don’t come with *p*(*s*′, *r* ∣ *s*, *a*). Chapters 5–6 replace expectations with samples; Chapter 12 learns a model.
+2. **A small state space.** Each sweep costs O(&#124;𝒮&#124;²&#124;𝒜&#124;). Bellman’s *curse of dimensionality*: the number of states grows exponentially with the number of state variables — ten variables with 100 values each is 10²⁰ states. Chapter 7 replaces tables with function approximation.
 
 DP remains the conceptual foundation, the right tool for small planning problems, and the inner loop of many model-based methods.
 

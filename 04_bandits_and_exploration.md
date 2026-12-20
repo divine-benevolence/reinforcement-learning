@@ -20,7 +20,7 @@ A **k-armed bandit** is an MDP with one state: pull one of *k* arms, receive a r
 
 <figure class="plate"><div class="fig" data-fig="bandit"><noscript>Ten reward distributions, one per arm, each centred on its true mean.</noscript></div><figcaption><b>The ten-armed testbed.</b> The agent sees only the payouts of arms it pulls.</figcaption></figure>
 
-The value of an arm is its expected reward, *q*(*a*) = 𝔼[R | A = *a*]. The **sample-average estimate** is Q(*a*) = (sum of rewards from *a*) / N(*a*), maintained incrementally:
+The value of an arm is its expected reward, *q*(*a*) = 𝔼[R ∣ A = *a*]. The **sample-average estimate** is Q(*a*) = (sum of rewards from *a*) / N(*a*), maintained incrementally:
 
 Q ← Q + (1/N)(R − Q).
 

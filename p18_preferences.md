@@ -21,7 +21,7 @@ The result is <dfn id="c-preference-data">preference data</dfn>: triples (prompt
 
 To learn a reward from comparisons we need a model of how rewards produce preferences. The standard one is the <dfn id="c-bradley-terry">Bradley–Terry model</dfn> (1952), originally for ranking chess players and sports teams:
 
-P(*y*<sub>w</sub> ≻ *y*<sub>l</sub> | *x*) = σ( *r*(*x*, *y*<sub>w</sub>) − *r*(*x*, *y*<sub>l</sub>) )
+P(*y*<sub>w</sub> ≻ *y*<sub>l</sub> ∣ *x*) = σ( *r*(*x*, *y*<sub>w</sub>) − *r*(*x*, *y*<sub>l</sub>) )
 
 where σ is the logistic sigmoid. Only reward *differences* matter: a gap of 0 means a coin flip; a gap of 2 means the better answer wins about 88% of the time. Fitting *r* to data is then logistic regression on pairs: minimise −log σ(*r*(*x*, *y*<sub>w</sub>) − *r*(*x*, *y*<sub>l</sub>)).
 
@@ -99,13 +99,13 @@ This is the deep reason for the KL penalty: it limits how far the policy can mov
 
 ## DPO: skip the reward model
 
-In 2023, Rafailov and colleagues noticed something in the closed form from Step 17. The KL-regularised optimum π*(*y* | *x*) ∝ π<sub>ref</sub>(*y* | *x*) exp(*r*(*x*, *y*)/β) can be solved for the reward:
+In 2023, Rafailov and colleagues noticed something in the closed form from Step 17. The KL-regularised optimum π*(*y* ∣ *x*) ∝ π<sub>ref</sub>(*y* ∣ *x*) exp(*r*(*x*, *y*)/β) can be solved for the reward:
 
-*r*(*x*, *y*) = β log [ π*(*y* | *x*) / π<sub>ref</sub>(*y* | *x*) ] + (a term that depends only on *x*)
+*r*(*x*, *y*) = β log [ π*(*y* ∣ *x*) / π<sub>ref</sub>(*y* ∣ *x*) ] + (a term that depends only on *x*)
 
 Substitute that into the Bradley–Terry loss. The *x*-only term cancels in the difference, and what remains is a loss on the policy itself:
 
-L<sub>DPO</sub>(θ) = −𝔼 [ log σ( β log π<sub>θ</sub>(*y*<sub>w</sub> | *x*)/π<sub>ref</sub>(*y*<sub>w</sub> | *x*) − β log π<sub>θ</sub>(*y*<sub>l</sub> | *x*)/π<sub>ref</sub>(*y*<sub>l</sub> | *x*) ) ]
+L<sub>DPO</sub>(θ) = −𝔼 [ log σ( β log π<sub>θ</sub>(*y*<sub>w</sub> ∣ *x*)/π<sub>ref</sub>(*y*<sub>w</sub> ∣ *x*) − β log π<sub>θ</sub>(*y*<sub>l</sub> ∣ *x*)/π<sub>ref</sub>(*y*<sub>l</sub> ∣ *x*) ) ]
 
 That is <dfn id="c-dpo">DPO</dfn> (direct preference optimisation): a classification loss on preference pairs that raises the chosen answer’s log-probability relative to the <span class="term" data-t="reference-model">reference model</span> and lowers the rejected one’s. No reward model, no sampling, no critic, no PPO — just two forward passes (policy and reference) per pair and a supervised-style training loop. The policy *is* the reward model: β log(π<sub>θ</sub>/π<sub>ref</sub>) is its implicit reward.
 
@@ -205,7 +205,7 @@ Human comparisons are slow and expensive. <dfn id="c-rlaif">RLAIF</dfn> (RL from
 
 <details class="check"><summary>Under Bradley–Terry, two answers have rewards 1.5 and −0.5. What is the probability the first is preferred?</summary><p>σ(1.5 − (−0.5)) = σ(2) ≈ 0.88.</p></details>
 <details class="check"><summary>In the reward-hacking experiment, why does true accuracy fall at large N while the reward-model score keeps rising?</summary><p>The reward model learned “longer is better” from data where length and correctness were correlated (answers around 200 tokens). Large N selects very long answers, far outside that data, where the correlation no longer holds.</p></details>
-<details class="check"><summary>What plays the role of the reward model in DPO?</summary><p>The policy itself, through its implicit reward β log(π<sub>θ</sub>(y | x)/π<sub>ref</sub>(y | x)).</p></details>
+<details class="check"><summary>What plays the role of the reward model in DPO?</summary><p>The policy itself, through its implicit reward β log(π<sub>θ</sub>(y ∣ x)/π<sub>ref</sub>(y ∣ x)).</p></details>
 <details class="check"><summary>Give one practical advantage and one limitation of DPO compared with PPO-based RLHF.</summary><p>Advantage: no reward model, no sampling or critic, a stable supervised-style loop with two models instead of four. Limitation: it is offline — it learns only from fixed pairs and cannot explore or learn from its own new outputs.</p></details>
 
 <div class="bridge"><span class="bk">Where this goes next</span>Preferences are fuzzy. For maths and code, though, correctness can be checked by a program, and a checkable reward can’t be flattered. Step 19 shows how RL with verifiable rewards and GRPO taught models to reason — and how you would run it yourself.</div>

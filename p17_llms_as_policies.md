@@ -35,7 +35,7 @@ An open, fully documented example of the whole pipeline is AI2’s Tülu 3 (2024
 
 ## The LLM is a policy
 
-Here is the central idea of this leg. Given a prompt *x* and the tokens generated so far *y*<sub>&lt;t</sub>, the model outputs a softmax over the vocabulary and samples the next token. That is a <span class="term" data-t="categorical-policy">categorical policy</span>, with tokens as actions. Seen this way the model is π<sub>θ</sub>(*y*ₜ | *x*, *y*<sub>&lt;t</sub>) — <dfn id="c-llm-policy">the LLM as a policy</dfn> — and everything from Steps 11–13 applies: <span class="term" data-t="rollout">rollouts</span> are sampled answers, ∇ log π is the gradient of the token log-probabilities, and PPO’s ratio is a ratio of token probabilities.
+Here is the central idea of this leg. Given a prompt *x* and the tokens generated so far *y*<sub>&lt;t</sub>, the model outputs a softmax over the vocabulary and samples the next token. That is a <span class="term" data-t="categorical-policy">categorical policy</span>, with tokens as actions. Seen this way the model is π<sub>θ</sub>(*y*ₜ ∣ *x*, *y*<sub>&lt;t</sub>) — <dfn id="c-llm-policy">the LLM as a policy</dfn> — and everything from Steps 11–13 applies: <span class="term" data-t="rollout">rollouts</span> are sampled answers, ∇ log π is the gradient of the token log-probabilities, and PPO’s ratio is a ratio of token probabilities.
 
 The environment is unusual, and it is worth spelling out as an <span class="term" data-t="mdp">MDP</span>. In the <dfn id="c-token-mdp">token-level MDP</dfn>:
 
@@ -53,13 +53,13 @@ That last point matters. The usual signal is a single <dfn id="c-sequence-reward
 
 An RL-trained policy will push towards whatever the reward likes, and rewards are imperfect. Left alone, it can drift into text that scores well but is unnatural, repetitive or wrong — and lose the fluency and knowledge it started with. So post-training keeps a frozen copy of the starting (usually SFT) model, the <dfn id="c-reference-model">reference model</dfn> π<sub>ref</sub>, and penalises the policy for moving away from it. The objective becomes:
 
-maximise  𝔼<sub>x, y∼π<sub>θ</sub></sub>[ *r*(*x*, *y*) ] − β · KL( π<sub>θ</sub>(· | *x*) ‖ π<sub>ref</sub>(· | *x*) )
+maximise  𝔼<sub>x, y∼π<sub>θ</sub></sub>[ *r*(*x*, *y*) ] − β · KL( π<sub>θ</sub>(· ∣ *x*) ‖ π<sub>ref</sub>(· ∣ *x*) )
 
-The second term is the <dfn id="c-kl-penalty">KL penalty</dfn>: the <span class="term" data-t="kl-divergence">KL divergence</span> from Step 13, now measured against a fixed anchor rather than the previous iterate. In practice it is estimated from the sampled tokens as Σₜ [log π<sub>θ</sub>(*y*ₜ | …) − log π<sub>ref</sub>(*y*ₜ | …)]. β sets the length of the leash.
+The second term is the <dfn id="c-kl-penalty">KL penalty</dfn>: the <span class="term" data-t="kl-divergence">KL divergence</span> from Step 13, now measured against a fixed anchor rather than the previous iterate. In practice it is estimated from the sampled tokens as Σₜ [log π<sub>θ</sub>(*y*ₜ ∣ …) − log π<sub>ref</sub>(*y*ₜ ∣ …)]. β sets the length of the leash.
 
 This objective has a closed-form optimum:
 
-π*(*y* | *x*) ∝ π<sub>ref</sub>(*y* | *x*) · exp( *r*(*x*, *y*) / β )
+π*(*y* ∣ *x*) ∝ π<sub>ref</sub>(*y* ∣ *x*) · exp( *r*(*x*, *y*) / β )
 
 The best policy is the reference model, reweighted by exponentiated reward. Small β trusts the reward completely; large β barely moves. The code checks the formula on four possible answers to one prompt by brute-force gradient ascent:
 

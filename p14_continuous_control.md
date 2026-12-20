@@ -77,7 +77,7 @@ Exploration comes from adding noise to the actor’s output when acting. DDPG wo
 
 The experiment above hinted at a different philosophy. In <dfn id="c-max-entropy-rl">maximum-entropy RL</dfn> the objective itself includes the policy’s entropy at every step:
 
-J(π) = 𝔼[ Σₜ γᵗ ( *r*ₜ + α · H(π(· | *s*ₜ)) ) ]
+J(π) = 𝔼[ Σₜ γᵗ ( *r*ₜ + α · H(π(· ∣ *s*ₜ)) ) ]
 
 Unlike the small <span class="term" data-t="entropy-bonus">entropy bonus</span> added to a loss for exploration, this changes what “optimal” means: the best policy is the one that gets high reward *while acting as randomly as possible*. It explores broadly, keeps several good options alive instead of committing to one, and tends to be robust to disturbances. The temperature α sets the trade-off.
 

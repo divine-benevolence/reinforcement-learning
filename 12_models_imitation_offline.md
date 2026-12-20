@@ -81,7 +81,7 @@ The relative error grows about a hundredfold over 100 steps, even for a linear s
 
 ## Imitation learning
 
-**Behaviour cloning** (BC) treats demonstrations {(*s*, *a*<sub>expert</sub>)} as a supervised dataset and fits π<sub>θ</sub>(*a* | *s*) by maximum likelihood. It needs no reward and no interaction, and it is the starting point of almost every real-robot and LLM system: SFT is behaviour cloning on human-written answers.
+**Behaviour cloning** (BC) treats demonstrations {(*s*, *a*<sub>expert</sub>)} as a supervised dataset and fits π<sub>θ</sub>(*a* ∣ *s*) by maximum likelihood. It needs no reward and no interaction, and it is the starting point of almost every real-robot and LLM system: SFT is behaviour cloning on human-written answers.
 
 **Distribution shift.** BC is trained on the expert’s state distribution but tested on its own. A small mistake leads to a state the expert never visited, where the policy is untrained and makes larger mistakes, which lead further away. Ross & Bagnell (2010) showed that a per-step error rate ε can cost O(εT²) over a horizon T, versus O(εT) for supervised learning on i.i.d. data. Step 16’s lane-keeping experiment showed this: BC from three demonstrations left the lane 35% of the time.
 

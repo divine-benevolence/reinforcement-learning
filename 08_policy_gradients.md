@@ -16,7 +16,7 @@ related:
 
 ## Why optimise the policy directly
 
-Value-based methods learn Q and act greedily. **Policy-based** methods parametrise the policy π<sub>θ</sub>(*a* | *s*) and adjust θ to increase expected return. Reasons to prefer them:
+Value-based methods learn Q and act greedily. **Policy-based** methods parametrise the policy π<sub>θ</sub>(*a* ∣ *s*) and adjust θ to increase expected return. Reasons to prefer them:
 
 - **Large or continuous action spaces.** argmaxₐ Q(*s*, *a*) is hard over a continuous range and impossible over all possible 500-token answers. Sampling from π<sub>θ</sub> is easy in both cases.
 - **Stochastic optimal policies.** In partially observed problems and games (rock–paper–scissors), the best policy can be random. Greedy value-based policies are deterministic.
@@ -33,11 +33,11 @@ Let τ = (*s*₀, *a*₀, *r*₀, *s*₁, …) be a trajectory and R(τ) its ret
 
 The trajectory probability factorises into the start distribution, the policy and the dynamics:
 
-log p<sub>θ</sub>(τ) = log ρ(*s*₀) + Σ<sub>t</sub> log π<sub>θ</sub>(*a*<sub>t</sub> | *s*<sub>t</sub>) + Σ<sub>t</sub> log *p*(*s*<sub>t+1</sub> | *s*<sub>t</sub>, *a*<sub>t</sub>).
+log p<sub>θ</sub>(τ) = log ρ(*s*₀) + Σ<sub>t</sub> log π<sub>θ</sub>(*a*<sub>t</sub> ∣ *s*<sub>t</sub>) + Σ<sub>t</sub> log *p*(*s*<sub>t+1</sub> ∣ *s*<sub>t</sub>, *a*<sub>t</sub>).
 
 Only the middle term depends on θ, so the dynamics vanish from the gradient:
 
-∇J(θ) = 𝔼[ R(τ) Σ<sub>t</sub> ∇log π<sub>θ</sub>(*a*<sub>t</sub> | *s*<sub>t</sub>) ].
+∇J(θ) = 𝔼[ R(τ) Σ<sub>t</sub> ∇log π<sub>θ</sub>(*a*<sub>t</sub> ∣ *s*<sub>t</sub>) ].
 
 This is why policy gradients are model-free. You never need ∂*s*<sub>t+1</sub>/∂*a*<sub>t</sub>, and the reward needn’t be differentiable — it can be a game score, a unit-test result or a human’s click.
 
@@ -47,14 +47,14 @@ This is why policy gradients are model-free. You never need ∂*s*<sub>t+1</sub>
 
 Rearranging terms and taking expectations gives the **policy gradient theorem** (Sutton et al. 2000):
 
-∇J(θ) ∝ Σ<sub>s</sub> *d*<sup>π</sup>(*s*) Σ<sub>a</sub> Q<sup>π</sup>(*s*, *a*) ∇π<sub>θ</sub>(*a* | *s*) = 𝔼<sub>s∼d<sup>π</sup>, a∼π</sub>[ Q<sup>π</sup>(*s*, *a*) ∇log π<sub>θ</sub>(*a* | *s*) ],
+∇J(θ) ∝ Σ<sub>s</sub> *d*<sup>π</sup>(*s*) Σ<sub>a</sub> Q<sup>π</sup>(*s*, *a*) ∇π<sub>θ</sub>(*a* ∣ *s*) = 𝔼<sub>s∼d<sup>π</sup>, a∼π</sub>[ Q<sup>π</sup>(*s*, *a*) ∇log π<sub>θ</sub>(*a* ∣ *s*) ],
 
 where *d*<sup>π</sup> is the on-policy state distribution. The remarkable part is what is *missing*: changing θ changes which states are visited, yet the gradient has no ∇*d*<sup>π</sup> term. You can sample states from the current policy and treat them as fixed.
 
 Two refinements follow directly:
 
 1. **Causality (reward-to-go).** An action can’t affect rewards that came before it. Replacing R(τ) with G<sub>t</sub> = Σ<sub>k≥t</sub> γ<sup>k−t</sup>*r*<sub>k</sub> for the term at step *t* removes terms with zero mean but nonzero variance.
-2. **Baselines.** For any *b*(*s*) that doesn’t depend on the action, 𝔼<sub>a∼π</sub>[*b*(*s*) ∇log π(*a* | *s*)] = *b*(*s*) ∇Σₐ π(*a* | *s*) = *b*(*s*) ∇1 = 0. Subtracting it keeps the gradient unbiased and can greatly reduce its variance. With *b* = V<sup>π</sup>(*s*), the weight becomes the **advantage** A(*s*, *a*) = Q(*s*, *a*) − V(*s*).
+2. **Baselines.** For any *b*(*s*) that doesn’t depend on the action, 𝔼<sub>a∼π</sub>[*b*(*s*) ∇log π(*a* ∣ *s*)] = *b*(*s*) ∇Σₐ π(*a* ∣ *s*) = *b*(*s*) ∇1 = 0. Subtracting it keeps the gradient unbiased and can greatly reduce its variance. With *b* = V<sup>π</sup>(*s*), the weight becomes the **advantage** A(*s*, *a*) = Q(*s*, *a*) − V(*s*).
 
 ```python
 import numpy as np
@@ -111,14 +111,14 @@ an average of returns weighted by squared gradient magnitude. In practice V(*s*)
 
 Read the categorical row closely: onehot(*a*) − π is exactly the gradient of the negative cross-entropy loss with label *a*. A policy-gradient step with advantage A is a supervised step on the model’s own sampled action, scaled by A. Positive A: “do more of this”. Negative A: push probability away from it. That is why REINFORCE is often described as **advantage-weighted maximum likelihood**, and why RL fine-tuning code for LLMs looks like SFT code with a weight in the loss.
 
-For the Gaussian, the mean moves towards actions that did better than expected. The standard deviation grows when good actions were far from the mean (|*a* − μ| > σ) and shrinks when they were close.
+For the Gaussian, the mean moves towards actions that did better than expected. The standard deviation grows when good actions were far from the mean (&#124;*a* − μ&#124; > σ) and shrinks when they were close.
 
 ## REINFORCE and the entropy bonus
 
-REINFORCE (Williams 1992) is the plain Monte Carlo estimator: collect complete episodes, compute G<sub>t</sub>, step along Σ<sub>t</sub> (G<sub>t</sub> − *b*) ∇log π(*a*<sub>t</sub> | *s*<sub>t</sub>). It is unbiased, on-policy (data must come from the current θ), and noisy. Standard practice:
+REINFORCE (Williams 1992) is the plain Monte Carlo estimator: collect complete episodes, compute G<sub>t</sub>, step along Σ<sub>t</sub> (G<sub>t</sub> − *b*) ∇log π(*a*<sub>t</sub> ∣ *s*<sub>t</sub>). It is unbiased, on-policy (data must come from the current θ), and noisy. Standard practice:
 
 - **Normalise advantages** within a batch to zero mean and unit variance — a scale-free learning rate.
-- **Entropy bonus**: add β·H(π(· | *s*)) to the objective to stop the policy collapsing to near-determinism before it has explored. Typical coefficients are 0.01 for Atari and 0 to 10⁻³ for continuous control and LLMs.
+- **Entropy bonus**: add β·H(π(· ∣ *s*)) to the objective to stop the policy collapsing to near-determinism before it has explored. Typical coefficients are 0.01 for Atari and 0 to 10⁻³ for continuous control and LLMs.
 - **Large batches**: variance falls as 1/N.
 
 For a language model, the same estimator in PyTorch looks like this — a weighted log-likelihood of the model’s own completions:
@@ -166,9 +166,9 @@ A step measured in KL — in how much the *behaviour* changes, not the weights �
 ## Check Yourself
 
 <details class="check"><summary>Why don't the transition probabilities appear in the policy gradient?</summary><p>log p_θ(τ) is a sum of log-policy terms and log-dynamics terms; the dynamics terms don't depend on θ, so their gradient is zero.</p></details>
-<details class="check"><summary>Prove that a state-dependent baseline doesn't bias the gradient.</summary><p>𝔼_{a∼π}[b(s)∇log π(a|s)] = b(s) Σₐ π(a|s) ∇log π(a|s) = b(s) Σₐ ∇π(a|s) = b(s) ∇Σₐ π(a|s) = b(s) ∇1 = 0.</p></details>
+<details class="check"><summary>Prove that a state-dependent baseline doesn't bias the gradient.</summary><p>𝔼_{a∼π}[b(s)∇log π(a∣s)] = b(s) Σₐ π(a∣s) ∇log π(a∣s) = b(s) Σₐ ∇π(a∣s) = b(s) ∇Σₐ π(a∣s) = b(s) ∇1 = 0.</p></details>
 <details class="check"><summary>An action had advantage −2. What does the REINFORCE update do to its probability, and to the other actions'?</summary><p>It lowers that action's logit (the gradient is onehot − π, scaled by −2), so its probability falls and the freed probability mass goes to the other actions in proportion to their current probabilities.</p></details>
-<details class="check"><summary>Why does a baseline that depends on the action introduce bias?</summary><p>The zero-mean argument needs b to come out of the sum over actions. If b depends on a, Σₐ ∇π(a|s) b(s, a) is generally nonzero, so the expectation changes.</p></details>
+<details class="check"><summary>Why does a baseline that depends on the action introduce bias?</summary><p>The zero-mean argument needs b to come out of the sum over actions. If b depends on a, Σₐ ∇π(a∣s) b(s, a) is generally nonzero, so the expectation changes.</p></details>
 
 ## References
 

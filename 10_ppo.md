@@ -26,11 +26,11 @@ J(π̃) = J(π) + 𝔼<sub>s∼d<sup>π̃</sup>, a∼π̃</sub>[ A<sup>π</sup>(
 
 The expectation is over the *new* policy’s states, which we don’t have. Replacing *d*<sup>π̃</sup> with *d*<sup>π</sup> and reweighting actions by importance sampling gives the **surrogate objective**
 
-L<sub>π</sub>(π̃) = 𝔼<sub>s∼d<sup>π</sup>, a∼π</sub>[ *r*(θ) A<sup>π</sup>(*s*, *a*) ],  *r*(θ) = π<sub>θ</sub>(*a* | *s*) / π<sub>old</sub>(*a* | *s*),
+L<sub>π</sub>(π̃) = 𝔼<sub>s∼d<sup>π</sup>, a∼π</sub>[ *r*(θ) A<sup>π</sup>(*s*, *a*) ],  *r*(θ) = π<sub>θ</sub>(*a* ∣ *s*) / π<sub>old</sub>(*a* ∣ *s*),
 
 which matches J to first order at θ = θ<sub>old</sub>. Schulman et al. (2015) bounded the error of the approximation:
 
-J(π̃) ≥ J(π) + L<sub>π</sub>(π̃) − *C* · max<sub>s</sub> KL(π(· | *s*) ‖ π̃(· | *s*)),
+J(π̃) ≥ J(π) + L<sub>π</sub>(π̃) − *C* · max<sub>s</sub> KL(π(· ∣ *s*) ‖ π̃(· ∣ *s*)),
 
 so maximising the surrogate minus a KL penalty guarantees improvement. The penalty coefficient *C* that the theory demands is far too large in practice, which motivates a constraint instead.
 
@@ -38,7 +38,7 @@ so maximising the surrogate minus a KL penalty guarantees improvement. The penal
 
 **Trust region policy optimisation** maximises the surrogate subject to an average-KL constraint:
 
-max<sub>θ</sub> L(θ)  subject to  𝔼<sub>s</sub>[ KL(π<sub>old</sub>(· | *s*) ‖ π<sub>θ</sub>(· | *s*)) ] ≤ δ,  with δ ≈ 0.01.
+max<sub>θ</sub> L(θ)  subject to  𝔼<sub>s</sub>[ KL(π<sub>old</sub>(· ∣ *s*) ‖ π<sub>θ</sub>(· ∣ *s*)) ] ≤ δ,  with δ ≈ 0.01.
 
 Linearising L and taking a quadratic approximation of the KL gives the natural gradient direction F⁻¹**g** (Chapter 8). TRPO computes it without ever forming the Fisher matrix F: **conjugate gradient** needs only Fisher-vector products, which cost one extra backward pass each. It then scales the step to the KL boundary and runs a **backtracking line search** until the true KL constraint holds and the surrogate actually improves. TRPO is reliable but complex, hard to combine with shared actor-critic networks, dropout or recurrent policies, and expensive per update.
 
@@ -227,7 +227,7 @@ For Atari, swap in the wrappers and shared Nature CNN from Chapter 7 (with obs /
 
 ## PPO for language models
 
-In RLHF the “environment” is a prompt, each token is an action, and the reward arrives at the end (Chapter 14). PPO then needs four models in memory — policy, reference, reward model and value model — and a **per-token reward** *r*<sub>t</sub> = −β log(π<sub>θ</sub>(*y*<sub>t</sub>|·)/π<sub>ref</sub>(*y*<sub>t</sub>|·)), with the reward-model score added at the last token. GAE runs over tokens with γ = 1. This works (InstructGPT, early ChatGPT), but the value model is expensive and hard to train. That is why most open reasoning-model work moved to critic-free methods such as GRPO and RLOO (Chapter 17), which keep PPO’s clipped ratio and drop its critic.
+In RLHF the “environment” is a prompt, each token is an action, and the reward arrives at the end (Chapter 14). PPO then needs four models in memory — policy, reference, reward model and value model — and a **per-token reward** *r*<sub>t</sub> = −β log(π<sub>θ</sub>(*y*<sub>t</sub>∣·)/π<sub>ref</sub>(*y*<sub>t</sub>∣·)), with the reward-model score added at the last token. GAE runs over tokens with γ = 1. This works (InstructGPT, early ChatGPT), but the value model is expensive and hard to train. That is why most open reasoning-model work moved to critic-free methods such as GRPO and RLOO (Chapter 17), which keep PPO’s clipped ratio and drop its critic.
 
 <div class="callout ml"><span class="ct">ML brain</span>PPO's inner loop is a few epochs of minibatch SGD on a fixed dataset — the part you already know how to tune. The outer loop then regenerates the dataset from the new model. Two consequences: more epochs mean more overfitting to stale data (visible as rising KL and clip fraction, just as rising train/val gap signals overfitting), and the learning rate interacts with the batch size and epochs much as it does in supervised training — except that a bad step changes your future data, so mistakes compound instead of averaging out.</div>
 

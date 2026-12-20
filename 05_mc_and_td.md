@@ -15,7 +15,7 @@ related:
 
 ## Learning without a model
 
-Dynamic programming (Chapter 3) needs *p*(*s*′, *r* | *s*, *a*). **Model-free** methods replace the expectation over next states with **samples** — transitions the agent actually experienced. Two questions organise everything that follows: *what target* does an update move towards, and *when* is it available?
+Dynamic programming (Chapter 3) needs *p*(*s*′, *r* ∣ *s*, *a*). **Model-free** methods replace the expectation over next states with **samples** — transitions the agent actually experienced. Two questions organise everything that follows: *what target* does an update move towards, and *when* is it available?
 
 ## Monte Carlo methods
 
@@ -25,7 +25,7 @@ The value V<sup>π</sup>(*s*) is the expected return from *s*. Monte Carlo estim
 - Incrementally: V(*S*<sub>t</sub>) ← V(*S*<sub>t</sub>) + α [G<sub>t</sub> − V(*S*<sub>t</sub>)]. The target G<sub>t</sub> is an unbiased sample of V<sup>π</sup>(*S*<sub>t</sub>).
 - Properties: no bootstrapping (estimates don’t depend on other estimates), works in non-Markov settings, needs **complete episodes**, and has **high variance**: G<sub>t</sub> sums many random rewards.
 
-**MC control.** Without a model, state values are not enough to act — choosing argmaxₐ needs *p* to look one step ahead. So control methods estimate **action values** Q(*s*, *a*) and act greedily on them. To keep estimating all actions, the policy must keep exploring. Two classic devices: **exploring starts** (every state-action pair has a nonzero chance of starting an episode) and **ε-soft policies** (every action has probability at least ε/|𝒜|). On-policy MC control with ε-greedy improvement converges to the best ε-soft policy — an instance of generalised policy iteration.
+**MC control.** Without a model, state values are not enough to act — choosing argmaxₐ needs *p* to look one step ahead. So control methods estimate **action values** Q(*s*, *a*) and act greedily on them. To keep estimating all actions, the policy must keep exploring. Two classic devices: **exploring starts** (every state-action pair has a nonzero chance of starting an episode) and **ε-soft policies** (every action has probability at least ε/&#124;𝒜&#124;). On-policy MC control with ε-greedy improvement converges to the best ε-soft policy — an instance of generalised policy iteration.
 
 ## Temporal-difference learning
 
@@ -165,7 +165,7 @@ which is the λ-return minus V(*s*<sub>t</sub>), computed backwards over a rollo
 
 ## Check Yourself
 
-<details class="check"><summary>Why does model-free control learn Q rather than V?</summary><p>To act greedily on V you must compute Σ p(s′, r | s, a)[r + γV(s′)] for each action, which needs the model. With Q, the greedy action is simply argmaxₐ Q(s, a).</p></details>
+<details class="check"><summary>Why does model-free control learn Q rather than V?</summary><p>To act greedily on V you must compute Σ p(s′, r ∣ s, a)[r + γV(s′)] for each action, which needs the model. With Q, the greedy action is simply argmaxₐ Q(s, a).</p></details>
 <details class="check"><summary>In the A/B example, which estimate of V(A) is “right”?</summary><p>If the process is Markov, TD’s 0.75 is the better estimate: A has always led to B, and B’s value is estimated from eight episodes rather than one. MC’s 0 fits only the single return observed after A.</p></details>
 <details class="check"><summary>What do λ = 0 and λ = 1 give in TD(λ) and in GAE?</summary><p>λ = 0 gives the one-step TD target (in GAE, Â = δₜ: low variance, biased by the critic). λ = 1 gives the Monte Carlo return (in GAE, discounted return minus V: unbiased, high variance).</p></details>
 <details class="check"><summary>Why does the best step size fall as n grows?</summary><p>Longer n-step returns contain more random rewards, so the target has higher variance. Smaller steps average over more noisy targets.</p></details>

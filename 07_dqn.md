@@ -75,7 +75,7 @@ where 𝒟 is the **replay buffer** and θ⁻ are the **target network** paramet
 
 Modern implementations (CleanRL, Dopamine) typically use Adam with lr 10⁻⁴ and ε = 1.5×10⁻⁴, ε-greedy decayed to 0.01, and a target update every 1,000 steps.
 
-The **Huber loss** is quadratic for |δ| ≤ 1 and linear beyond, so its gradient is the TD error clipped to [−1, 1]. Large, noisy TD errors early in training can’t produce huge updates. This matters more in RL than in supervised learning because the targets themselves are unreliable.
+The **Huber loss** is quadratic for &#124;δ&#124; ≤ 1 and linear beyond, so its gradient is the TD error clipped to [−1, 1]. Large, noisy TD errors early in training can’t produce huge updates. This matters more in RL than in supervised learning because the targets themselves are unreliable.
 
 <figure class="plate"><div class="fig" data-fig="dqnloop"><noscript>The DQN loop: the agent acts ε-greedily in the emulator, transitions go into the replay buffer, random minibatches train the online network against targets from the frozen target network, which is periodically refreshed.</noscript></div><figcaption><b>The DQN loop.</b> Acting and learning are decoupled by the buffer; the target network is refreshed every C steps.</figcaption></figure>
 
@@ -114,13 +114,13 @@ The two networks aren’t truly independent (θ⁻ is an old copy of θ), so the
 
 The **dueling architecture** (Wang et al. 2016) splits the head after the convolutional trunk into a value stream V(*s*) and an advantage stream A(*s*, *a*), combined as
 
-Q(*s*, *a*) = V(*s*) + A(*s*, *a*) − (1/|𝒜|) Σₐ′ A(*s*, *a*′).
+Q(*s*, *a*) = V(*s*) + A(*s*, *a*) − (1/&#124;𝒜&#124;) Σₐ′ A(*s*, *a*′).
 
 Subtracting the mean makes the decomposition identifiable: without it, any constant could move between V and A. In many states the action barely matters — no enemy is near — and the V stream learns that from every transition, instead of each action’s value being learned separately.
 
 ## Prioritised experience replay
 
-Uniform replay spends most updates on transitions the network already predicts well. **PER** (Schaul et al. 2016) samples transition *i* with probability P(*i*) = *p*ᵢ<sup>α</sup> / Σ *p*ₖ<sup>α</sup>, where *p*ᵢ = |δᵢ| + ε (proportional variant; a rank-based variant uses 1/rank). Non-uniform sampling changes the data distribution and so biases the update. Each sample’s loss is therefore weighted by an importance-sampling correction *w*ᵢ = (N · P(*i*))<sup>−β</sup>, normalised by its maximum, with β annealed from 0.4 to 1 over training:
+Uniform replay spends most updates on transitions the network already predicts well. **PER** (Schaul et al. 2016) samples transition *i* with probability P(*i*) = *p*ᵢ<sup>α</sup> / Σ *p*ₖ<sup>α</sup>, where *p*ᵢ = &#124;δᵢ&#124; + ε (proportional variant; a rank-based variant uses 1/rank). Non-uniform sampling changes the data distribution and so biases the update. Each sample’s loss is therefore weighted by an importance-sampling correction *w*ᵢ = (N · P(*i*))<sup>−β</sup>, normalised by its maximum, with β annealed from 0.4 to 1 over training:
 
 ```python
 import numpy as np
@@ -279,7 +279,7 @@ Things to watch while it trains: the mean of Q(*s*, *a*) over a fixed set of hel
 - Linear on-policy TD converges near the best linear fit; off-policy or nonlinear TD can diverge — the deadly triad.
 - DQN survives the triad with a replay buffer (decorrelated, reused, off-policy data) and a target network (a frozen label), plus Huber loss and reward clipping.
 - The max over noisy estimates overestimates by roughly e(m − 1)/(m + 1) and the bias compounds through bootstrapping; Double DQN selects with the online network and evaluates with the target network.
-- Dueling heads separate V and A; PER samples by |TD error| with importance-weight correction; n-step, distributional and noisy nets complete Rainbow, where PER and n-step matter most.
+- Dueling heads separate V and A; PER samples by &#124;TD error&#124; with importance-weight correction; n-step, distributional and noisy nets complete Rainbow, where PER and n-step matter most.
 - Compare Atari results only under the same protocol: sticky actions, full action set, stated frame budget, human-normalised IQM over seeds.
 
 ## Check Yourself

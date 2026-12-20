@@ -21,13 +21,13 @@ Step 11 ended with the best <span class="term" data-t="baseline">baseline</span>
 
 If V were exact, the expected value of δₜ given *s*ₜ and *a*ₜ would be exactly the <span class="term" data-t="advantage">advantage</span>. It uses one real reward plus the critic’s guess about the rest: lower variance than *G*ₜ, available after one step.
 
-That gives the <dfn id="c-actor-critic">actor-critic</dfn> architecture. The **actor** is the policy π(*a* | *s*; θ), updated with the policy gradient using the critic’s advantage estimate. The **critic** is the value function V(*s*; **w**), updated by regression onto TD targets. The actor decides; the critic judges; each improves the other. In deep RL they usually share an encoder — a CNN for pixels, an MLP for joint angles — with two small heads on top.
+That gives the <dfn id="c-actor-critic">actor-critic</dfn> architecture. The **actor** is the policy π(*a* ∣ *s*; θ), updated with the policy gradient using the critic’s advantage estimate. The **critic** is the value function V(*s*; **w**), updated by regression onto TD targets. The actor decides; the critic judges; each improves the other. In deep RL they usually share an encoder — a CNN for pixels, an MLP for joint angles — with two small heads on top.
 
-<figure class="plate"><div class="fig" data-fig="ac"><noscript>An observation enters a shared encoder; the actor head outputs π(a | s); the critic head outputs V(s); the advantage r + γV(s′) − V(s) is computed from the critic and scales the actor’s update.</noscript></div><figcaption><b>An actor-critic network.</b> Click a block. One encoder, two heads, three loss terms.</figcaption></figure>
+<figure class="plate"><div class="fig" data-fig="ac"><noscript>An observation enters a shared encoder; the actor head outputs π(a ∣ s); the critic head outputs V(s); the advantage r + γV(s′) − V(s) is computed from the critic and scales the actor’s update.</noscript></div><figcaption><b>An actor-critic network.</b> Click a block. One encoder, two heads, three loss terms.</figcaption></figure>
 
 The total loss for one batch has three terms, and you will see this exact combination in every implementation:
 
-loss = −𝔼[ Â · log π(*a* | *s*) ] + *c*<sub>v</sub> · 𝔼[ (V(*s*) − V<sup>target</sup>)² ] − *c*<sub>e</sub> · 𝔼[ H(π(· | *s*)) ]
+loss = −𝔼[ Â · log π(*a* ∣ *s*) ] + *c*<sub>v</sub> · 𝔼[ (V(*s*) − V<sup>target</sup>)² ] − *c*<sub>e</sub> · 𝔼[ H(π(· ∣ *s*)) ]
 
 the policy-gradient term, the value regression (with *c*<sub>v</sub> ≈ 0.5), and the <span class="term" data-t="entropy-bonus">entropy bonus</span> (with *c*<sub>e</sub> ≈ 0.01).
 

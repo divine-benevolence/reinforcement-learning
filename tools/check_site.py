@@ -8,6 +8,7 @@
   tappable term (data-t) only once it has been introduced — on an earlier step, or earlier on the same page
 - every data-fig, data-lab and data-t id used in content exists
 - no inline style="" in content files
+- no bare "|" in prose (kramdown would turn the line into a table row)
 - every internal link in the built site resolves to a file
 """
 import glob
@@ -75,6 +76,18 @@ for path in content:
             err(f"{fn}: needs at least one figure plate")
         if 'callout ml' not in src:
             err(f"{fn}: needs an 'ML brain' callout")
+        # kramdown turns ANY prose line containing a bare "|" into a table row, so math like
+        # pi(a | s) must use "∣" (U+2223) for the conditional bar and "&#124;" for absolute values
+        fence = False
+        for ln, line in enumerate(open(path, encoding="utf-8").read().split("\n"), 1):
+            if line.startswith("```"):
+                fence = not fence
+                continue
+            if fence or ln == 1 or line.lstrip().startswith("|") or line.startswith(("title:", "description:", "  - {")):
+                continue
+            bare = re.sub(r"`[^`]*`", "", line).replace("\\|", "")
+            if "|" in bare and "{%" not in bare and "{{" not in bare:
+                err(f"{fn}:{ln}: bare '|' in prose becomes a broken table; write ∣ (conditional) or &#124;")
         # raw HTML blocks must not contain blank lines (kramdown would end the block)
         for m in re.finditer(r"^<(div|figure|aside)[^>]*>(?:(?!^</\1>).)*?^\s*$", src, re.M | re.S):
             block = m.group(0)

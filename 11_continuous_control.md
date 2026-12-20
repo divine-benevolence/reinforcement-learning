@@ -27,7 +27,7 @@ A robot arm’s action might be seven joint torques; a quadruped’s, twelve tar
 
 A diagonal Gaussian policy outputs a mean μ<sub>θ</sub>(*s*) and a log standard deviation per dimension. PPO implementations usually make log σ a free parameter that doesn’t depend on the state, and clip sampled actions to the bounds. SAC instead samples *u* ∼ 𝒩(μ, σ) and **squashes** it with *a* = tanh(*u*) so actions are always in range. Squashing changes the density, and the log-probability needs the change-of-variables correction:
 
-log π(*a* | *s*) = log 𝒩(*u*; μ, σ) − Σ<sub>i</sub> log(1 − tanh²(*u*<sub>i</sub>)).
+log π(*a* ∣ *s*) = log 𝒩(*u*; μ, σ) − Σ<sub>i</sub> log(1 − tanh²(*u*<sub>i</sub>)).
 
 Forgetting the correction is a classic bug. The entropy term in SAC then rewards the wrong thing: it pushes actions to the bounds, where the uncorrected density looks small. A quick check that the formula is right:
 
@@ -67,7 +67,7 @@ The corrected density matches the samples everywhere. The uncorrected one is fin
 
 For a deterministic actor *a* = μ<sub>θ</sub>(*s*), Silver et al. (2014) showed
 
-∇<sub>θ</sub>J = 𝔼<sub>s∼𝒟</sub>[ ∇<sub>a</sub>Q(*s*, *a*)|<sub>a=μ<sub>θ</sub>(s)</sub> ∇<sub>θ</sub>μ<sub>θ</sub>(*s*) ],
+∇<sub>θ</sub>J = 𝔼<sub>s∼𝒟</sub>[ ∇<sub>a</sub>Q(*s*, *a*)&#124;<sub>a=μ<sub>θ</sub>(s)</sub> ∇<sub>θ</sub>μ<sub>θ</sub>(*s*) ],
 
 the chain rule through the critic. Move the action in the direction that increases Q, and move θ to produce that action. No integral over actions is needed, so it is off-policy and has low variance. **DDPG** (Lillicrap et al. 2016) is DQN’s recipe applied to it: a replay buffer, target networks for both actor and critic updated by **Polyak averaging** (θ⁻ ← τθ + (1 − τ)θ⁻, τ = 0.005), and exploration by adding noise to the actor’s output (Ornstein–Uhlenbeck in the paper; plain Gaussian works as well).
 
@@ -125,19 +125,19 @@ The ablations show clipped double-Q matters most. TD3 is simple, deterministic a
 
 **Maximum-entropy RL** changes the objective to reward randomness as well as return:
 
-J(π) = 𝔼[ Σ<sub>t</sub> γ<sup>t</sup> ( *r*<sub>t</sub> + α H(π(· | *s*<sub>t</sub>)) ) ].
+J(π) = 𝔼[ Σ<sub>t</sub> γ<sup>t</sup> ( *r*<sub>t</sub> + α H(π(· ∣ *s*<sub>t</sub>)) ) ].
 
 The optimal policy is as random as possible while still collecting reward. It keeps exploring, it learns *every* good way to solve a task rather than one, and it is more robust to perturbations. The corresponding **soft Bellman backup** is
 
-Q(*s*, *a*) ← *r* + γ 𝔼<sub>a′∼π</sub>[ Q(*s*′, *a*′) − α log π(*a*′ | *s*′) ],
+Q(*s*, *a*) ← *r* + γ 𝔼<sub>a′∼π</sub>[ Q(*s*′, *a*′) − α log π(*a*′ ∣ *s*′) ],
 
-and for a fixed Q the best policy is π(*a* | *s*) ∝ exp(Q(*s*, *a*)/α) — the same Boltzmann form as the KL-regularised optimum for LLMs (Chapter 14), with the uniform distribution playing the role of the reference.
+and for a fixed Q the best policy is π(*a* ∣ *s*) ∝ exp(Q(*s*, *a*)/α) — the same Boltzmann form as the KL-regularised optimum for LLMs (Chapter 14), with the uniform distribution playing the role of the reference.
 
 **SAC** (Haarnoja et al. 2018) puts this together off-policy:
 
 - **Twin critics with the min**, as in TD3, and Polyak-averaged targets.
-- **Actor loss** 𝔼<sub>s∼𝒟</sub>[ α log π(*ã* | *s*) − min<sub>i</sub> Q<sub>i</sub>(*s*, *ã*) ], with *ã* = tanh(μ + σ ⊙ ε), ε ∼ 𝒩(0, I). This is the **reparameterisation trick**: sampling noise is moved outside the network, so gradients flow through the sampled action into θ, as in a VAE.
-- **Automatic temperature**: α is learned to keep the policy’s entropy near a target H̄ = −dim(𝒜), by minimising 𝔼[−α(log π(*a* | *s*) + H̄)]. That removes the most sensitive hyperparameter.
+- **Actor loss** 𝔼<sub>s∼𝒟</sub>[ α log π(*ã* ∣ *s*) − min<sub>i</sub> Q<sub>i</sub>(*s*, *ã*) ], with *ã* = tanh(μ + σ ⊙ ε), ε ∼ 𝒩(0, I). This is the **reparameterisation trick**: sampling noise is moved outside the network, so gradients flow through the sampled action into θ, as in a VAE.
+- **Automatic temperature**: α is learned to keep the policy’s entropy near a target H̄ = −dim(𝒜), by minimising 𝔼[−α(log π(*a* ∣ *s*) + H̄)]. That removes the most sensitive hyperparameter.
 - At test time, act with the mean tanh(μ).
 
 ## A complete SAC script

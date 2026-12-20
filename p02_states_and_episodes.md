@@ -23,7 +23,7 @@ What the agent actually receives is an <dfn id="c-observation">observation</dfn>
 
 Interaction happens in discrete rounds. Each round is a <dfn id="c-time-step">time step</dfn>, numbered *t* = 0, 1, 2, … At step *t* the agent sees state *S*ₜ, picks action *A*ₜ, and the environment returns reward *R*ₜ₊₁ and next state *S*ₜ₊₁. (The reward carries the index *t*+1 because it is a consequence of acting at *t*; it arrives together with the next state.)
 
-One such move — from *s*, taking *a*, landing in *s*′ — is a <dfn id="c-transition">transition</dfn>. Transitions are often random. Push a cart and a gust of wind may add a little extra; step on ice and you may slide sideways. So the environment is described not by "where you end up" but by **probabilities** of where you end up: p(*s*′, *r* | *s*, *a*), the probability of landing in *s*′ with reward *r* after taking *a* in *s*.
+One such move — from *s*, taking *a*, landing in *s*′ — is a <dfn id="c-transition">transition</dfn>. Transitions are often random. Push a cart and a gust of wind may add a little extra; step on ice and you may slide sideways. So the environment is described not by "where you end up" but by **probabilities** of where you end up: p(*s*′, *r* ∣ *s*, *a*), the probability of landing in *s*′ with reward *r* after taking *a* in *s*.
 
 ## Episodes and trajectories
 
@@ -116,7 +116,7 @@ The random agent keeps the pole up for a handful of steps. A trained one keeps i
 ## Key Takeaways
 
 - The state describes the situation; the observation is what the agent actually gets. When they differ, the problem is partially observable.
-- A time step is one transition (s, a → r, s′); transitions are described by probabilities p(s′, r | s, a).
+- A time step is one transition (s, a → r, s′); transitions are described by probabilities p(s′, r ∣ s, a).
 - An episode runs from a start state to a terminal state; the full record is a trajectory τ.
 - The Markov property says the current state is all you need; designing the state to be Markov (e.g. stacking frames) is often part of the job.
 - An MDP = states + actions + transition probabilities + rewards (+ a discount). All of RL is about acting well in one.
@@ -127,7 +127,7 @@ The random agent keeps the pole up for a handful of steps. A trained one keeps i
 <details class="check"><summary>Why is a single Atari frame not a Markov state?</summary><p>It shows positions but not velocities: two identical frames can come from a ball moving left or right, so the frame alone does not determine what happens next.</p></details>
 <details class="check"><summary>What is the difference between <code>terminated</code> and <code>truncated</code>?</summary><p><code>terminated</code>: the episode reached a true terminal state (the pole fell, the goal was reached). <code>truncated</code>: it was cut off for an outside reason such as a time limit; the state itself was not terminal, so its future value is not zero.</p></details>
 <details class="check"><summary>Is a language model writing an answer an MDP or a POMDP?</summary><p>If the state is the whole text so far (prompt plus generated tokens), it is fully observed and Markov: the next token's consequences depend only on that text. Step 17 builds exactly this MDP.</p></details>
-<details class="check"><summary>List the ingredients of an MDP.</summary><p>A set of states, a set of actions, transition probabilities p(s′, r | s, a) (which include the rewards), and a discount factor γ.</p></details>
+<details class="check"><summary>List the ingredients of an MDP.</summary><p>A set of states, a set of actions, transition probabilities p(s′, r ∣ s, a) (which include the rewards), and a discount factor γ.</p></details>
 
 <div class="bridge"><span class="bk">Where this goes next</span>We keep saying the agent wants “the total reward over time”. Step 3 makes that precise — the return — and explains why future rewards are discounted, and why working out which action earned a late reward is the central difficulty of RL.</div>
 

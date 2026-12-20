@@ -90,7 +90,7 @@ Q-learning’s greedy path is the shortest possible (13 steps, right along the e
 
 ## Learning about one policy from another’s data
 
-Off-policy learning sometimes needs a correction. Suppose you want the *average* return of a target policy π, but your data came from a behaviour policy *b*. Episodes that π would often produce but *b* rarely does are under-represented in your data, and vice versa. <dfn id="c-importance-sampling">Importance sampling</dfn> reweights each sample by how much more (or less) likely it is under π than under *b*: the ratio π(*a* | *s*) / *b*(*a* | *s*), multiplied along the trajectory. Then averages come out right.
+Off-policy learning sometimes needs a correction. Suppose you want the *average* return of a target policy π, but your data came from a behaviour policy *b*. Episodes that π would often produce but *b* rarely does are under-represented in your data, and vice versa. <dfn id="c-importance-sampling">Importance sampling</dfn> reweights each sample by how much more (or less) likely it is under π than under *b*: the ratio π(*a* ∣ *s*) / *b*(*a* ∣ *s*), multiplied along the trajectory. Then averages come out right.
 
 Q-learning’s one-step update happens not to need this — the max picks the target policy’s action directly. But the ratio π/*b* is about to become very important: PPO’s core quantity (Step 13) is exactly this ratio between a new policy and the old one that collected the data — and so is the ratio in every LLM RL loss.
 

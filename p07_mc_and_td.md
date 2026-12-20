@@ -15,7 +15,7 @@ Step 5 computed values by sweeping a <span class="term" data-t="model">model</sp
 
 ## Learning without a model
 
-Methods that learn values or policies directly from experience, never building or using p(*s*′, *r* | *s*, *a*), are <dfn id="c-model-free">model-free</dfn>. Everything from here to Step 15 is model-free. (Step 16 brings models back.) Model-free methods only need the environment to *run* — which a simulator, a game, a robot or a language-model grader can always do — not to be written down.
+Methods that learn values or policies directly from experience, never building or using p(*s*′, *r* ∣ *s*, *a*), are <dfn id="c-model-free">model-free</dfn>. Everything from here to Step 15 is model-free. (Step 16 brings models back.) Model-free methods only need the environment to *run* — which a simulator, a game, a robot or a language-model grader can always do — not to be written down.
 
 ## Monte Carlo: wait for the outcome
 
