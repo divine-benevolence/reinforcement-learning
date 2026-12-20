@@ -105,11 +105,11 @@ navigation:
   - { title: "GRPO, RLVR & Reasoning Models", url: "/17_grpo_reasoning", n: "17" }
   - { title: "Hands-On: Post-Train a Small Language Model", url: "/18_post_train_small_lm", n: "18" }
   - { title: "Field guide V · Computer vision", url: "" }
-  - { title: "RL From Pixels: CNN Encoders That Work", url: "/19_rl_from_pixels", n: "19" }
-  - { title: "RL That Trains & Shrinks Vision Models", url: "/20_rl_for_vision_models", n: "20" }
+  - { title: "RL From Pixels: CNNs Inside Agents", url: "/19_rl_from_pixels", n: "19" }
+  - { title: "RL for Vision Models: Train, Compress, Align", url: "/20_rl_for_vision_models", n: "20" }
   - { title: "Field guide VI · The whole picture", url: "" }
-  - { title: "The Algorithm Atlas & the Two Worlds", url: "/21_algorithm_atlas", n: "21" }
-  - { title: "Debugging & Evaluating RL", url: "/22_debugging_rl", n: "22" }
+  - { title: "The Algorithm Atlas", url: "/21_algorithm_atlas", n: "21" }
+  - { title: "Debugging RL & Reporting It Honestly", url: "/22_debugging_rl", n: "22" }
   - { title: "Wrap-up · Say it simply", url: "" }
   - { title: "Reinforcement Learning, Told to a Child", url: "/told_to_a_child", n: "K" }
   - { title: "Instruments", url: "" }

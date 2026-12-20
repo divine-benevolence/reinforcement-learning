@@ -1031,6 +1031,8 @@ details.check > p:last-child { padding-bottom: .8rem; }
 .cmap.sel .cm-chip.dsc { opacity: 1; background: color-mix(in oklab, var(--c4) 16%, var(--surface)); border-color: var(--c4); }
 .cmap.sel .cm-chip.me { opacity: 1; background: var(--acc); color: var(--on-acc); border-color: var(--acc); }
 .cmap.coreonly .cm-chip:not(.core) { display: none; }
+.cmap[data-world="core"] .cm-chip:not(.w-core), .cmap[data-world="act"] .cm-chip:not(.w-act), .cmap[data-world="train"] .cm-chip:not(.w-train) { display: none; }
+.cmap[data-world="core"] .cm-row:not(:has(.w-core)), .cmap[data-world="act"] .cm-row:not(:has(.w-act)), .cmap[data-world="train"] .cm-row:not(:has(.w-train)), .cmap.coreonly .cm-row:not(:has(.cm-chip.core)) { display: none; }
 .cm-chip.hit { outline: 2px solid var(--acc); }
 @media (max-width: 640px) { .cm-row { grid-template-columns: 1fr; gap: .25rem; } }
 @media (prefers-reduced-motion: reduce) { .sc-fg .in { opacity: 1 !important; } }

@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Structural checks for the Reinforcement Learning site. Run after a Jekyll build.
 
-- `sources` is the LAST navigation entry (owner's standing rule; see CLAUDE.md)
+- `sources` is the LAST navigation entry (owner's standing rule; see CLAUDE.md), and its generated tables are
+  up to date with every References table (tools/build_sources.py), so every cited source is listed there
 - every chapter and pathway step has Key Takeaways, Check Yourself and References sections and an Overheard quote
 - the Pathway (_data/pathway.yml) introduces every phrasebook term exactly once, each only after the
   terms it needs; each step file defines exactly its own concepts with <dfn id="c-ID">, and uses a
@@ -30,6 +31,12 @@ cfg = yaml.safe_load(open(os.path.join(ROOT, "_config.yml")))
 nav = [i for i in cfg["navigation"] if i["url"]]
 if nav[-1]["url"] != "/sources":
     err(f"the last navigation entry must be /sources (Sources & Further Reading), found {nav[-1]['url']}")
+
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+import build_sources  # noqa: E402
+_src_text = open(os.path.join(ROOT, "sources.md"), encoding="utf-8").read()
+if build_sources.BEGIN not in _src_text or build_sources.render()[0] not in _src_text:
+    err("sources.md is out of date with the References tables: run python3 tools/build_sources.py")
 
 _pb = yaml.safe_load(open(os.path.join(ROOT, "_data", "phrasebook.yml")))
 terms = {t["id"] for t in _pb["terms"]}
