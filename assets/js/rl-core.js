@@ -29,7 +29,13 @@
   };
   C.softmax = function (z) { var m = Math.max.apply(null, z), e = z.map(function (v) { return Math.exp(v - m); }), s = e.reduce(function (a, b) { return a + b; }, 0); return e.map(function (v) { return v / s; }); };
   C.sigmoid = function (x) { return 1 / (1 + Math.exp(-x)); };
-  C.smooth = function (a, k) { var out = [], s = 0, q = []; for (var i = 0; i < a.length; i++) { q.push(a[i]); s += a[i]; if (q.length > k) s -= q.shift(); out.push(s / q.length); } return out; };
+  // k >= 1: moving average over the last k points; 0 < k < 1: exponential moving average with factor k (bias-corrected)
+  C.smooth = function (a, k) {
+    var out = [], s = 0, q = [], i;
+    if (k < 1) { var m = 0; for (i = 0; i < a.length; i++) { m = k * m + (1 - k) * a[i]; out.push(m / (1 - Math.pow(k, i + 1))); } return out; }
+    for (i = 0; i < a.length; i++) { q.push(a[i]); s += a[i]; if (q.length > k) s -= q.shift(); out.push(s / q.length); }
+    return out;
+  };
 
   // ------------------------------------------------ Step 3: return and discount
   C.discountedReturn = function (rewards, gamma) { var g = 0; for (var i = rewards.length - 1; i >= 0; i--) g = rewards[i] + gamma * g; return g; };
@@ -217,8 +223,15 @@
       lastQ = Q;
     }
     // greedy path of the last run's Q table
-    var path = [start], s = start, guard = 0;
-    while (s !== goal && guard++ < 60) { s = move(s, C.argmax(lastQ[s])); if (s > start && s < goal) { path.push(s); break; } path.push(s); }
+    // (for display: among actions that actually move, take the best one not already on the path)
+    var path = [start], s = start, guard = 0, seen = {}; seen[start] = 1;
+    while (s !== goal && guard++ < 60) {
+      var order = [0, 1, 2, 3].sort(function (a, b) { return lastQ[s][b] - lastQ[s][a]; }), nx = s;
+      for (var k = 0; k < 4; k++) { var c = move(s, order[k]); if (c !== s && !seen[c]) { nx = c; break; } }
+      if (nx === s) break;
+      s = nx; seen[s] = 1; path.push(s);
+      if (s > start && s < goal) break;
+    }
     return { sums: sums, path: path, W: W, H: H };
   };
 

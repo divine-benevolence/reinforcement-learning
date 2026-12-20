@@ -609,7 +609,7 @@ details.check > p:last-child { padding-bottom: .8rem; }
 .readout { display: grid; grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr)); gap: .45rem; margin-top: .7rem; }
 .readout > div { padding: .45rem .6rem; border-radius: 8px; background: var(--sunk); }
 .readout b { display: block; font-family: var(--f-mono); font-size: .98rem; color: var(--ink); font-weight: 600; letter-spacing: -.01em; }
-.readout span { font-size: .68rem; color: var(--ink-3); text-transform: uppercase; letter-spacing: .06em; font-family: var(--f-mono); }
+.readout span { font-size: .7rem; color: var(--ink-3); letter-spacing: .02em; font-family: var(--f-mono); }   /* no uppercase: it turns δ, π, γ into Δ, Π, Γ */
 .readout .good b { color: var(--c3); } .readout .bad b { color: var(--c5); } .readout .hl b { color: var(--acc); }
 .lab-out { min-width: 0; }
 .lab-out svg { display: block; width: 100%; height: auto; }
@@ -1082,7 +1082,7 @@ details.check > p:last-child { padding-bottom: .8rem; }
 .gl-stat { display: grid; grid-template-columns: 1fr 1fr; gap: .35rem; }
 .gl-stat div { padding: .35rem .5rem; border-radius: 8px; background: var(--raise); border: 1px solid var(--rule); }
 .gl-stat b { display: block; font-family: var(--f-mono); font-size: .92rem; color: var(--ink); }
-.gl-stat span { font-family: var(--f-mono); font-size: .58rem; color: var(--ink-3); text-transform: uppercase; letter-spacing: .06em; }
+.gl-stat span { font-family: var(--f-mono); font-size: .62rem; color: var(--ink-3); letter-spacing: .02em; }
 .gl-curve svg { display: block; width: 100%; height: 54px; }
 .gl-info { margin-top: .6rem; padding: .7rem .85rem; border-radius: 10px; background: var(--raise); border: 1px solid var(--rule); font-size: .84rem; line-height: 1.5; color: var(--ink-2); }
 .gl-info .di-k { font-family: var(--f-mono); font-size: .62rem; text-transform: uppercase; letter-spacing: .1em; color: var(--acc); }
