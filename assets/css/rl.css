@@ -572,6 +572,7 @@ details.check > p:last-child { padding-bottom: .8rem; }
 .fg text.t1 { fill: var(--c1); } .fg text.t2 { fill: var(--c2); } .fg text.t3 { fill: var(--c3); } .fg text.t4 { fill: var(--c4); } .fg text.t5 { fill: var(--c5); } .fg text.t6 { fill: var(--c6); }
 .fg .hot { cursor: pointer; }
 .fg .hot:hover > rect:first-child, .fg .hot.on > rect:first-child { stroke-width: 2.2; filter: drop-shadow(0 2px 6px rgba(0, 0, 0, .18)); }
+.fg .hot.src > rect:first-child { stroke-width: 2.2; stroke-dasharray: 5 3; }
 .fg .flowdot { fill: var(--acc); }
 .fg .pulse { animation: pulse 1.4s ease-in-out infinite; }
 @keyframes pulse { 50% { opacity: .35; } }

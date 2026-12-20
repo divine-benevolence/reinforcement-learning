@@ -1071,6 +1071,50 @@
       cont: '<b>SAC/TD3</b> for sample efficiency on one robot; <b>PPO</b> with thousands of parallel simulators (legged robots).' + link('11_continuous_control')
     }, 'Click a box. The leaves are defaults, not laws — chapter 21 gives the reasons.');
   };
+  // Ch 21: every algorithm is a fix — four families, left to right; click shows what each borrowed
+  F.lineage = function (el) {
+    var W = 680, H = 330, s = '', X = [10, 178, 346, 514], NW = 148, NH = 44;
+    var lanes = [['value-based', 'k1'], ['policy gradient', 'k6'], ['continuous control', 'k3'], ['training models', 'k2']];
+    var N = {
+      ql: [0, 0, 'Q-learning', '1989 · tabular'], dqn: [0, 1, 'DQN', '2015 · replay, target net'], ddqn: [0, 2, 'Double DQN', '2016 · no overestimation'], rain: [0, 3, 'Rainbow', '2018 · six fixes'],
+      rf: [1, 0, 'REINFORCE', '1992 · log π × return'], a2c: [1, 1, 'actor-critic, A2C', 'critic as the baseline'], trpo: [1, 2, 'TRPO', '2015 · KL trust region'], ppo: [1, 3, 'PPO', '2017 · clipped ratio'],
+      ddpg: [2, 0, 'DDPG', '2016 · climb ∂Q/∂a'], td3: [2, 1, 'TD3', '2018 · twin critics'], sac: [2, 2, 'SAC', '2018 · maximum entropy'], drq: [2, 3, 'DrQ-v2', '2021 · from pixels'],
+      rlhf: [3, 0, 'RLHF with PPO', '2017–22 · reward model'], dpo: [3, 1, 'DPO', '2023 · no reward model'], grpo: [3, 2, 'GRPO', '2024 · no critic'], drg: [3, 3, 'Dr. GRPO · DAPO', '2025 · bias fixes']
+    };
+    var from = { dqn: ['ql'], ddqn: ['dqn'], rain: ['ddqn', 'dqn'], a2c: ['rf'], trpo: ['a2c'], ppo: ['trpo'], ddpg: ['dqn', 'a2c'], td3: ['ddpg', 'ddqn'], sac: ['td3', 'a2c'], drq: ['ddpg'], rlhf: ['ppo'], dpo: ['rlhf'], grpo: ['rlhf', 'rf', 'ppo'], drg: ['grpo'] };
+    lanes.forEach(function (L, i) { s += t(10, 18 + i * 78, L[0], 'sm ' + ['t1', 't6', 't3', 't2'][i]); });
+    Object.keys(N).forEach(function (k) {
+      var n = N[k], x = X[n[1]], y = 24 + n[0] * 78;
+      s += '<g class="hot" data-k="' + k + '">' + r(x, y, NW, NH, lanes[n[0]][1], 8) + t(x + NW / 2, y + 18, n[2], 'h mid') + t(x + NW / 2, y + 34, n[3], 'sm mid') + '</g>';
+      if (n[1] < 3) s += arrow(x + NW + 1, y + NH / 2, x + NW + 19, y + NH / 2);
+    });
+    s += t(340, 326, 'left to right, each repairs the failure of the one before · click to see what it borrowed', 'sm mid');
+    el.innerHTML = svg(W, H, s, 'A family tree of RL algorithms');
+    hot(el, {
+      ql: '<b>Q-learning.</b> Learn Q(s, a) from the target r + γ max Q(s′, ·), off-policy, one table cell at a time. <i>Breaks</i> when the table is replaced by a network: correlated samples and a moving target.' + link('06_q_learning'),
+      dqn: '<b>DQN.</b> <i>Fixes</i> the instability of Q-learning with networks: a replay buffer breaks correlations and reuses data; a frozen target network stops the target moving. <i>Leaves</i> an upward bias from the max.' + link('07_dqn'),
+      ddqn: '<b>Double DQN.</b> <i>Fixes</i> maximisation bias: the online network chooses the next action, the target network scores it. One line of code.' + link('07_dqn'),
+      rain: '<b>Rainbow.</b> Combines six fixes — double Q, dueling heads, prioritised replay, n-step returns, distributional values, noisy nets — and shows they add up.' + link('07_dqn'),
+      rf: '<b>REINFORCE.</b> Push up the log-probability of each action in proportion to the return that followed. Works for any policy, any action space. <i>Breaks</i> on variance.' + link('08_policy_gradients'),
+      a2c: '<b>Actor-critic.</b> <i>Fixes</i> variance: a learned value function supplies the baseline and the advantage (with GAE). Parallel environments (A2C) decorrelate the data. <i>Leaves</i> step size: one bad update can wreck the policy.' + link('09_actor_critic'),
+      trpo: '<b>TRPO.</b> <i>Fixes</i> step size with a hard KL constraint between old and new policy, solved with conjugate gradients. Reliable but complicated.' + link('10_ppo'),
+      ppo: '<b>PPO.</b> <i>Fixes</i> TRPO’s complexity: clip the probability ratio and take several first-order epochs on each batch. The default on-policy algorithm, for robots and for RLHF.' + link('10_ppo'),
+      ddpg: '<b>DDPG.</b> Actor-critic for continuous actions: a deterministic actor climbs the critic’s gradient ∂Q/∂a. Borrows DQN’s replay buffer and target networks. <i>Breaks</i> on Q overestimation.' + link('11_continuous_control'),
+      td3: '<b>TD3.</b> <i>Fixes</i> DDPG’s overestimation with Double DQN’s idea in a new form: the minimum of two critics, plus a delayed actor and smoothed targets.' + link('11_continuous_control'),
+      sac: '<b>SAC.</b> <i>Fixes</i> brittle exploration: a stochastic policy maximises reward plus entropy, with the temperature tuned automatically. Keeps TD3’s twin critics. The off-policy default.' + link('11_continuous_control'),
+      drq: '<b>DrQ-v2.</b> The same machinery from pixels: a DDPG-style learner with n-step returns, a CNN encoder trained by the critic and random-shift augmentation.' + link('19_rl_from_pixels'),
+      rlhf: '<b>RLHF with PPO.</b> A reward model trained on human comparisons, then PPO on the language model with a KL penalty to the SFT model. <i>Costs</i> four models in memory and reward hacking.' + link('15_rlhf'),
+      dpo: '<b>DPO.</b> <i>Fixes</i> RLHF’s machinery: the KL-regularised optimum gives the reward in closed form, so a classification-style loss on preference pairs replaces the reward model and PPO.' + link('16_dpo'),
+      grpo: '<b>GRPO.</b> <i>Fixes</i> PPO’s critic cost for verifiable rewards: sample a group of answers per prompt and use the group’s mean as the baseline — REINFORCE’s idea with PPO’s clipping.' + link('17_grpo_reasoning'),
+      drg: '<b>Dr. GRPO, DAPO and relatives.</b> <i>Fix</i> GRPO’s biases: length normalisation, standard-deviation scaling, entropy collapse (asymmetric clipping), groups with no signal (dynamic sampling).' + link('17_grpo_reasoning')
+    }, 'Click an algorithm: the problem it fixed, and — outlined in its colour — the algorithms it borrowed from.');
+    el.querySelectorAll('.hot').forEach(function (g) {
+      g.addEventListener('click', function () {
+        el.querySelectorAll('.hot.src').forEach(function (x) { x.classList.remove('src'); });
+        (from[g.getAttribute('data-k')] || []).forEach(function (k) { var e = el.querySelector('.hot[data-k="' + k + '"]'); if (e) e.classList.add('src'); });
+      });
+    });
+  };
   F.timeline = function (el) {
     var E = [[1957, 'Bellman: dynamic programming', 'core'], [1989, 'Watkins: Q-learning', 'core'], [1992, 'Williams: REINFORCE', 'core'], [1995, 'TD-Gammon plays at expert level', 'act'], [2015, 'DQN: human-level Atari from pixels', 'act'], [2016, 'AlphaGo beats Lee Sedol', 'act'], [2017, 'PPO · RLHF from human preferences', 'core'], [2018, 'SAC · TD3 · IMPALA', 'act'], [2019, 'one robot hand solves a Rubik’s cube', 'act'], [2022, 'InstructGPT / ChatGPT: RLHF at scale', 'train'], [2023, 'DPO', 'train'], [2024, 'GRPO (DeepSeekMath) · o1', 'train'], [2025, 'DeepSeek-R1: reasoning from RL', 'train']];
     var W = 680, H = 420, s = '';
