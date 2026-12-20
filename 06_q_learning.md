@@ -17,7 +17,11 @@ related:
 
 All three algorithms maintain a **Q-table** and apply
 
+<div class="eq" markdown="1">
+<span class="eq-k">One update, three targets</span>
 Q(*S*, *A*) ← Q(*S*, *A*) + α [ target − Q(*S*, *A*) ]
+<span class="eq-w">Move the table entry a step α towards a target. SARSA, Expected SARSA and Q-learning differ only in what that target is.</span>
+</div>
 
 after each transition (*S*, *A*, *R*, *S*′). They differ only in the target:
 
@@ -27,13 +31,13 @@ after each transition (*S*, *A*, *R*, *S*′). They differ only in the target:
 | Expected SARSA | *R* + γ Σₐ π(*a* \| *S*′) Q(*S*′, *a*) | any policy π; on-policy if π is the behaviour policy |
 | Q-learning | *R* + γ maxₐ Q(*S*′, *a*) | the greedy policy (off-policy) |
 
-SARSA is named after the quintuple (*S*, *A*, *R*, *S*′, *A*′) it consumes. Expected SARSA removes the variance due to sampling *A*′ and is generally at least as good as SARSA; with π greedy it *is* Q-learning. Q-learning’s target is a sample of the Bellman **optimality** backup, so it learns Q* no matter how the data were collected — as long as every state-action pair keeps being tried.
+SARSA is named after the quintuple (*S*, *A*, *R*, *S*′, *A*′) it consumes. Expected SARSA removes the variance due to sampling *A*′ and is generally at least as good as SARSA; with π greedy it *is* Q-learning. Q-learning’s target is a sample of the Bellman **optimality** backup, so it learns Q\* no matter how the data were collected — as long as every state-action pair keeps being tried.
 
 <figure class="plate"><div class="fig" data-fig="qtable"><noscript>A six-square corridor and its Q-table, filling in backwards from the goal as episodes accumulate.</noscript></div><figcaption><b>A Q-table filling in.</b> Value spreads back from the goal one step per episode in tabular one-step methods.</figcaption></figure>
 
 ## Convergence
 
-Tabular Q-learning converges to Q* with probability 1 (Watkins & Dayan 1992) if every pair is visited infinitely often and the step sizes satisfy the Robbins–Monro conditions Σα = ∞, Σα² < ∞. SARSA converges to Q* if, in addition, the policy is **GLIE** — *greedy in the limit with infinite exploration* — for example ε-greedy with ε<sub>t</sub> = 1/*t*. In practice, constant α and ε are used. The guarantees then become “converges to a neighbourhood” — fine for tables, but they fall away entirely once a neural network replaces the table (Chapter 7).
+Tabular Q-learning converges to Q\* with probability 1 (Watkins & Dayan 1992) if every pair is visited infinitely often and the step sizes satisfy the Robbins–Monro conditions Σα = ∞, Σα² < ∞. SARSA converges to Q\* if, in addition, the policy is **GLIE** — *greedy in the limit with infinite exploration* — for example ε-greedy with ε<sub>t</sub> = 1/*t*. In practice, constant α and ε are used. The guarantees then become “converges to a neighbourhood” — fine for tables, but they fall away entirely once a neural network replaces the table (Chapter 7).
 
 ## Cliff walking: the price of being off-policy
 
@@ -54,7 +58,11 @@ The max in Q-learning’s target is taken over *noisy estimates*. Even if every 
 
 **Double Q-learning** keeps two tables. One chooses the action and the other evaluates it, so a value that is too high by chance is no longer automatically used to judge itself:
 
-Q₁(*S*, *A*) ← Q₁(*S*, *A*) + α [ *R* + γ Q₂(*S*′, argmaxₐ Q₁(*S*′, *a*)) − Q₁(*S*, *A*) ],
+<div class="eq" markdown="1">
+<span class="eq-k">The Double Q-learning update</span>
+Q₁(*S*, *A*) ← Q₁(*S*, *A*) + α [ *R* + γ Q₂(*S*′, argmaxₐ Q₁(*S*′, *a*)) − Q₁(*S*, *A*) ]
+<span class="eq-w">Table 1 chooses the best next action; table 2 says how good that action is. A value that is too high by chance in table 1 is no longer used to grade itself.</span>
+</div>
 
 and symmetrically with the roles swapped, choosing which table to update by coin flip.
 
@@ -106,7 +114,11 @@ Early in training, Q-learning is drawn to the bad action most of the time, becau
 
 Q-learning is off-policy without any correction because its one-step target doesn’t depend on which action the behaviour policy takes next. Methods that use **multi-step returns** do: a return collected under behaviour policy *b* has the wrong distribution for evaluating target policy π. **Importance sampling** reweights each return by how much more (or less) likely the trajectory is under π:
 
-ρ<sub>t:T−1</sub> = ∏<sub>k=t</sub><sup>T−1</sup> π(*A*<sub>k</sub> ∣ *S*<sub>k</sub>) / *b*(*A*<sub>k</sub> ∣ *S*<sub>k</sub>).
+<div class="eq" markdown="1">
+<span class="eq-k">The importance-sampling ratio</span>
+ρ<sub>t:T−1</sub> = ∏<sub>k=t</sub><sup>T−1</sup> π(*A*<sub>k</sub> ∣ *S*<sub>k</sub>) / *b*(*A*<sub>k</sub> ∣ *S*<sub>k</sub>)
+<span class="eq-w">How much more (or less) likely the target policy was to take this exact sequence of actions than the behaviour policy that actually took them. The environment’s probabilities cancel, so no model is needed.</span>
+</div>
 
 The transition probabilities cancel, so no model is needed. Two estimators:
 
@@ -159,10 +171,12 @@ Tabular methods need one entry per state-action pair, and they cannot generalise
 
 <div class="callout ml"><span class="ct">ML brain</span>Maximization bias is the winner’s curse, and the same effect as picking the checkpoint with the best validation score and then reporting that score: the max over noisy estimates is biased upwards. Double Q-learning is the RL equivalent of reporting on a held-out test set — select with one estimate, evaluate with another. Importance sampling with weights clipped to a range is the off-policy-evaluation cousin of the clipping you already know from gradient clipping.</div>
 
+<div class="callout pitfall confuse"><span class="ct">Common confusions</span><ul><li><span class="myth">“SARSA and Q-learning learn the same thing.”</span><span class="fix">SARSA learns the value of the policy it actually follows, exploration included. Q-learning learns the value of the greedy policy, whatever it follows. On the cliff, SARSA learns the safe path and Q-learning the edge path — and Q-learning falls off more often while it is still exploring.</span></li><li><span class="myth">“Off-policy means you can learn from any data.”</span><span class="fix">The data must still cover the actions the target policy would take. Correcting for the mismatch with importance sampling costs variance: after 100,000 episodes, three ordinary-IS runs still read 0.91, 0.74 and 0.76.</span></li><li><span class="myth">“The max in the target is harmless.”</span><span class="fix">The maximum of noisy estimates is biased upward. In the maximization-bias example, Q-learning chose the bad branch 87% of the time early in training. Double Q-learning separates picking an action from scoring it, and cuts that to 48%.</span></li><li><span class="myth">“Q-learning is off-policy, so it does not need to explore.”</span><span class="fix">It learns about the greedy policy, but only from the transitions it sees. If the behaviour never tries an action, the table entry for it never changes.</span></li></ul></div>
+
 ## Key Takeaways
 
 - SARSA, Expected SARSA and Q-learning share one update and differ in the target: sampled next action, expected next action, or best next action.
-- Q-learning learns Q* from any sufficiently exploratory data (off-policy); SARSA learns the value of the policy it follows (on-policy).
+- Q-learning learns Q\* from any sufficiently exploratory data (off-policy); SARSA learns the value of the policy it follows (on-policy).
 - On the cliff, that difference means Q-learning learns the optimal but risky path and SARSA a safer one — which matters whenever exploration or noise persists at deployment.
 - Max over noisy estimates is biased upwards; double Q-learning decouples selection from evaluation.
 - Off-policy multi-step learning needs importance sampling; weighted IS trades a little bias for far less variance, and ratio clipping in PPO serves the same purpose.
@@ -172,7 +186,7 @@ Tabular methods need one entry per state-action pair, and they cannot generalise
 <details class="check"><summary>Expected SARSA with a greedy target policy is which algorithm?</summary><p>Q-learning: the expectation under a greedy policy is the max.</p></details>
 <details class="check"><summary>Why does Q-learning get a lower return than SARSA during training on the cliff, even though it learns a better policy?</summary><p>It acts ε-greedily along the cliff edge, so its random actions sometimes step off the cliff (−100). SARSA's values include the effect of those random actions, so it stays further away.</p></details>
 <details class="check"><summary>Why is no importance-sampling correction needed for one-step Q-learning?</summary><p>The target R + γ maxₐ Q(S′, a) depends only on the observed transition (S, A, R, S′), whose distribution given (S, A) doesn't depend on the policy. The behaviour policy only decides which (S, A) pairs get updated.</p></details>
-<details class="check"><summary>What does PPO's probability ratio have in common with importance sampling?</summary><p>It is a one-step importance weight, π_θ(a∣s) / π_old(a∣s), that corrects for data collected under the old policy. Clipping it limits the variance and the size of the policy change.</p></details>
+<details class="check"><summary>What does PPO's probability ratio have in common with importance sampling?</summary><p>It is a one-step importance weight, π_θ(a∣s) / π<sub>old</sub>(a∣s), that corrects for data collected under the old policy. Clipping it limits the variance and the size of the policy change.</p></details>
 
 ## References
 

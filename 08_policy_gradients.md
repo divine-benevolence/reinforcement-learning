@@ -29,15 +29,27 @@ The price is variance: gradient estimates from sampled returns are noisy, and mu
 
 Let τ = (*s*₀, *a*₀, *r*₀, *s*₁, …) be a trajectory and R(τ) its return. The objective is J(θ) = 𝔼<sub>τ∼p<sub>θ</sub></sub>[R(τ)]. Differentiating an expectation whose *distribution* depends on θ uses the **log-derivative (score-function) trick**, ∇p = p ∇log p:
 
-∇J(θ) = ∫ R(τ) ∇p<sub>θ</sub>(τ) dτ = 𝔼<sub>τ∼p<sub>θ</sub></sub>[ R(τ) ∇log p<sub>θ</sub>(τ) ].
+<div class="eq" markdown="1">
+<span class="eq-k">The log-derivative trick</span>
+∇J(θ) = ∫ R(τ) ∇p<sub>θ</sub>(τ) dτ = 𝔼<sub>τ∼p<sub>θ</sub></sub>[ R(τ) ∇log p<sub>θ</sub>(τ) ]
+<span class="eq-w">The gradient of the average return equals the average of “return × gradient of the log-probability”. Both can be estimated from samples, and the return itself is never differentiated.</span>
+</div>
 
 The trajectory probability factorises into the start distribution, the policy and the dynamics:
 
-log p<sub>θ</sub>(τ) = log ρ(*s*₀) + Σ<sub>t</sub> log π<sub>θ</sub>(*a*<sub>t</sub> ∣ *s*<sub>t</sub>) + Σ<sub>t</sub> log *p*(*s*<sub>t+1</sub> ∣ *s*<sub>t</sub>, *a*<sub>t</sub>).
+<div class="eq" markdown="1">
+<span class="eq-k">A trajectory’s probability, factorised</span>
+log p<sub>θ</sub>(τ) = log ρ(*s*₀) + Σ<sub>t</sub> log π<sub>θ</sub>(*a*<sub>t</sub> ∣ *s*<sub>t</sub>) + Σ<sub>t</sub> log *p*(*s*<sub>t+1</sub> ∣ *s*<sub>t</sub>, *a*<sub>t</sub>)
+<span class="eq-w">Start state × the policy’s choices × the environment’s transitions. Only the middle term depends on θ.</span>
+</div>
 
 Only the middle term depends on θ, so the dynamics vanish from the gradient:
 
-∇J(θ) = 𝔼[ R(τ) Σ<sub>t</sub> ∇log π<sub>θ</sub>(*a*<sub>t</sub> ∣ *s*<sub>t</sub>) ].
+<div class="eq" markdown="1">
+<span class="eq-k">The REINFORCE gradient</span>
+∇J(θ) = 𝔼[ R(τ) Σ<sub>t</sub> ∇log π<sub>θ</sub>(*a*<sub>t</sub> ∣ *s*<sub>t</sub>) ]
+<span class="eq-w">Push up the log-probability of every action in a trajectory, in proportion to how good the whole trajectory was.</span>
+</div>
 
 This is why policy gradients are model-free. You never need ∂*s*<sub>t+1</sub>/∂*a*<sub>t</sub>, and the reward needn’t be differentiable — it can be a game score, a unit-test result or a human’s click.
 
@@ -47,7 +59,11 @@ This is why policy gradients are model-free. You never need ∂*s*<sub>t+1</sub>
 
 Rearranging terms and taking expectations gives the **policy gradient theorem** (Sutton et al. 2000):
 
-∇J(θ) ∝ Σ<sub>s</sub> *d*<sup>π</sup>(*s*) Σ<sub>a</sub> Q<sup>π</sup>(*s*, *a*) ∇π<sub>θ</sub>(*a* ∣ *s*) = 𝔼<sub>s∼d<sup>π</sup>, a∼π</sub>[ Q<sup>π</sup>(*s*, *a*) ∇log π<sub>θ</sub>(*a* ∣ *s*) ],
+<div class="eq" markdown="1">
+<span class="eq-k">The policy gradient theorem</span>
+∇J(θ) ∝ Σ<sub>s</sub> *d*<sup>π</sup>(*s*) Σ<sub>a</sub> Q<sup>π</sup>(*s*, *a*) ∇π<sub>θ</sub>(*a* ∣ *s*) = 𝔼<sub>s∼d<sup>π</sup>, a∼π</sub>[ Q<sup>π</sup>(*s*, *a*) ∇log π<sub>θ</sub>(*a* ∣ *s*) ]
+<span class="eq-w">Over the states the policy actually visits, push each action’s probability up in proportion to its value. No derivative of the state distribution is needed.</span>
+</div>
 
 where *d*<sup>π</sup> is the on-policy state distribution. The remarkable part is what is *missing*: changing θ changes which states are visited, yet the gradient has no ∇*d*<sup>π</sup> term. You can sample states from the current policy and treat them as fixed.
 
@@ -95,7 +111,11 @@ All three estimators have the same mean — the true gradient, up to sampling no
 
 **The variance-optimal baseline.** Minimising the variance of *g* = ∇log π · (G − *b*) over constant *b* gives
 
-*b*\* = 𝔼[‖∇log π‖² G] / 𝔼[‖∇log π‖²],
+<div class="eq" markdown="1">
+<span class="eq-k">The variance-optimal baseline</span>
+*b*\* = 𝔼[‖∇log π‖² G] / 𝔼[‖∇log π‖²]
+<span class="eq-w">The best constant to subtract is an average of returns, weighted by how large the gradient is on each sample.</span>
+</div>
 
 an average of returns weighted by squared gradient magnitude. In practice V(*s*) — or, for LLMs, the mean reward of other samples for the same prompt — is close enough and much simpler.
 
@@ -148,11 +168,17 @@ The theorem for the discounted objective has a γ<sup>t</sup> factor on the term
 
 The plain gradient depends on how the policy is parametrised: rescale a parameter and the step changes. The **natural policy gradient** (Kakade 2001) instead asks for the steepest ascent direction among policies a fixed KL distance away:
 
-Δθ ∝ F(θ)⁻¹ ∇J(θ),  F(θ) = 𝔼[∇log π ∇log πᵀ] (the Fisher information matrix).
+<div class="eq" markdown="1">
+<span class="eq-k">The natural policy gradient</span>
+Δθ ∝ F(θ)⁻¹ ∇J(θ),  F(θ) = 𝔼[∇log π ∇log πᵀ] (the Fisher information matrix)
+<span class="eq-w">Precondition the gradient with the Fisher matrix, so that step size is measured in how much the policy’s behaviour changes, not how much its parameters change.</span>
+</div>
 
 A step measured in KL — in how much the *behaviour* changes, not the weights — is parametrisation-invariant and naturally cautious where the policy is sensitive. TRPO (Chapter 10) solves this with conjugate gradients and a hard KL constraint. PPO approximates it with clipping. The KL penalty in RLHF (Chapter 15) is the same idea, measured against a fixed reference instead of the previous policy.
 
 <div class="callout ml"><span class="ct">ML brain</span>If you have trained with sample weights or focal loss, you already know the mechanics: REINFORCE is cross-entropy on self-generated labels with a per-example weight equal to the advantage, and the weights can be negative. The baseline plays the role of centring the weights so the update has a sensible direction. Because the labels come from the model itself, there is no fixed dataset to overfit — the failure modes are instead variance (fix with baselines and batch size) and collapse (fix with entropy or KL regularisation).</div>
+
+<div class="callout pitfall confuse"><span class="ct">Common confusions</span><ul><li><span class="myth">“The policy gradient differentiates the reward.”</span><span class="fix">The reward is never differentiated — it can be a game score, a unit test or a human’s choice. The gradient flows through log π of the actions that were taken (the log-derivative trick), and the reward only weights it.</span></li><li><span class="myth">“If the loss goes down, the policy is getting better.”</span><span class="fix">The surrogate −Σ <i>G</i> log π is rebuilt from fresh samples every batch. Its value is not a measure of performance and can rise while returns improve. Watch the returns.</span></li><li><span class="myth">“A baseline changes what the algorithm learns.”</span><span class="fix">Any baseline that does not depend on the action leaves the expected gradient unchanged; it only cuts the variance. In this chapter the estimator’s variance fell from 88.62 to 38.14 to 16.25 while the mean stayed the same.</span></li><li><span class="myth">“REINFORCE is just supervised learning on the good samples.”</span><span class="fix">It is a cross-entropy on the model’s own samples weighted by their score — but negative weights push probability <i>down</i>, and the samples must come from the current policy. Reuse yesterday’s samples and the gradient is biased.</span></li></ul></div>
 
 ## Key Takeaways
 
@@ -166,7 +192,7 @@ A step measured in KL — in how much the *behaviour* changes, not the weights �
 ## Check Yourself
 
 <details class="check"><summary>Why don't the transition probabilities appear in the policy gradient?</summary><p>log p_θ(τ) is a sum of log-policy terms and log-dynamics terms; the dynamics terms don't depend on θ, so their gradient is zero.</p></details>
-<details class="check"><summary>Prove that a state-dependent baseline doesn't bias the gradient.</summary><p>𝔼_{a∼π}[b(s)∇log π(a∣s)] = b(s) Σₐ π(a∣s) ∇log π(a∣s) = b(s) Σₐ ∇π(a∣s) = b(s) ∇Σₐ π(a∣s) = b(s) ∇1 = 0.</p></details>
+<details class="check"><summary>Prove that a state-dependent baseline doesn't bias the gradient.</summary><p>𝔼<sub>a∼π</sub>[b(s)∇log π(a∣s)] = b(s) Σₐ π(a∣s) ∇log π(a∣s) = b(s) Σₐ ∇π(a∣s) = b(s) ∇Σₐ π(a∣s) = b(s) ∇1 = 0.</p></details>
 <details class="check"><summary>An action had advantage −2. What does the REINFORCE update do to its probability, and to the other actions'?</summary><p>It lowers that action's logit (the gradient is onehot − π, scaled by −2), so its probability falls and the freed probability mass goes to the other actions in proportion to their current probabilities.</p></details>
 <details class="check"><summary>Why does a baseline that depends on the action introduce bias?</summary><p>The zero-mean argument needs b to come out of the sum over actions. If b depends on a, Σₐ ∇π(a∣s) b(s, a) is generally nonzero, so the expectation changes.</p></details>
 

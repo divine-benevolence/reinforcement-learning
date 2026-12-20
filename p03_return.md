@@ -17,7 +17,11 @@ Step 1 said the <span class="term" data-t="agent">agent</span> wants the most re
 
 From time step *t* onward, an agent will collect rewards *R*ₜ₊₁, *R*ₜ₊₂, *R*ₜ₊₃, … The <dfn id="c-return">return</dfn>, written *G*ₜ, is their total:
 
-*G*ₜ = *R*ₜ₊₁ + *R*ₜ₊₂ + *R*ₜ₊₃ + … + *R*_T
+<div class="eq" markdown="1">
+<span class="eq-k">The return</span>
+*G*ₜ = *R*ₜ₊₁ + *R*ₜ₊₂ + *R*ₜ₊₃ + … + *R*<sub>T</sub>
+<span class="eq-w">Everything the agent will collect, from the next step until the episode ends.</span>
+</div>
 
 This is the quantity the agent tries to make large — not *R*ₜ₊₁ alone. A move with a poor immediate reward can still be the best move if the rewards that follow it are large.
 
@@ -25,7 +29,11 @@ This is the quantity the agent tries to make large — not *R*ₜ₊₁ alone. A
 
 In practice almost everyone uses a slightly different total, the **discounted** return:
 
+<div class="eq" markdown="1">
+<span class="eq-k">The discounted return</span>
 *G*ₜ = *R*ₜ₊₁ + γ*R*ₜ₊₂ + γ²*R*ₜ₊₃ + … = Σₖ γᵏ *R*ₜ₊ₖ₊₁
+<span class="eq-w">The same total, except that each reward counts a little less the later it arrives.</span>
+</div>
 
 The <dfn id="c-discount">discount factor</dfn> γ (gamma) is a number between 0 and 1. A reward that arrives *k* steps in the future counts γᵏ of its face value. With γ = 0.9, a reward 10 steps away counts 0.9¹⁰ ≈ 0.35.
 
@@ -134,4 +142,4 @@ How do you tell whether learning is working? Plot the return of each episode aga
 | Reinforcement Learning: An Introduction, 2nd ed. | Sutton & Barto, 2018 | [incompleteideas.net/book](http://incompleteideas.net/book/the-book-2nd.html) | §3.2–3.4: return, discounting, the reward hypothesis |
 | Policy invariance under reward transformations | Ng, Harada & Russell, 1999 | [ICML 1999 (PDF)](https://people.eecs.berkeley.edu/~pabbeel/cs287-fa09/readings/NgHaradaRussell-shaping-ICML1999.pdf) | Potential-based reward shaping |
 | Faulty reward functions in the wild | OpenAI (Clark & Amodei), 2016 | [openai.com/research](https://openai.com/index/faulty-reward-functions/) | The boat-racing (CoastRunners) example |
-| MDPs and values (this guide, Chapter 2) | divine-benevolence, 2026 | [02_mdps_and_values](02_mdps_and_values.md) | Return and discount at reference depth |
+| MDPs and values (this guide, Chapter 2) | divine-benevolence, 2026 | [Chapter 2](02_mdps_and_values.md) | Return and discount at reference depth |

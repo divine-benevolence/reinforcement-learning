@@ -23,7 +23,11 @@ A table has one independent entry per state. That fails twice over: Atari screen
 
 For prediction, the natural objective is the **mean squared value error** weighted by how often states are visited, μ(*s*):
 
-VE(**w**) = Σ<sub>s</sub> μ(*s*) [V<sup>π</sup>(*s*) − V̂(*s*; **w**)]².
+<div class="eq" markdown="1">
+<span class="eq-k">Mean squared value error</span>
+VE(**w**) = Σ<sub>s</sub> μ(*s*) [V<sup>π</sup>(*s*) − V̂(*s*; **w**)]²
+<span class="eq-w">The average squared gap between the true value and the network’s prediction, weighted by how often each state is visited.</span>
+</div>
 
 We can’t compute V<sup>π</sup>, so we substitute a target U<sub>t</sub>: the Monte Carlo return, giving true SGD on VE, or the TD target, giving **semi-gradient TD**:
 
@@ -45,7 +49,11 @@ Sutton and Barto call the dangerous combination the **deadly triad**: function a
 
 DQN (Mnih et al. 2013, 2015) learns Q̂(*s*, *a*; θ) with a CNN and minimises
 
-L(θ) = 𝔼<sub>(s,a,r,s′)∼𝒟</sub> [ Huber( *r* + γ maxₐ′ Q̂(*s*′, *a*′; θ⁻) − Q̂(*s*, *a*; θ) ) ],
+<div class="eq" markdown="1">
+<span class="eq-k">The DQN loss</span>
+L(θ) = 𝔼<sub>(s,a,r,s′)∼𝒟</sub> [ Huber( *r* + γ maxₐ′ Q̂(*s*′, *a*′; θ⁻) − Q̂(*s*, *a*; θ) ) ]
+<span class="eq-w">Regress Q(<i>s</i>, <i>a</i>) towards a one-step target computed with the frozen target network, on transitions drawn at random from the replay buffer. Huber instead of squared error, so that a rare huge error cannot blow up the gradient.</span>
+</div>
 
 where 𝒟 is the **replay buffer** and θ⁻ are the **target network** parameters, copied from θ every C updates.
 
@@ -106,7 +114,11 @@ for m in [2, 4, 18]:                                    # 18 = the full Atari ac
 
 With 18 actions the max lands almost the full noise amplitude *e* above the truth, and the bias is then *bootstrapped*: it is fed into the targets of the preceding states and compounds over the horizon. Selecting with one estimate and scoring with an independent one removes it entirely. **Double DQN** (van Hasselt et al. 2016) implements this with the networks DQN already has:
 
-*y* = *r* + γ Q̂(*s*′, argmaxₐ′ Q̂(*s*′, *a*′; θ); θ⁻).
+<div class="eq" markdown="1">
+<span class="eq-k">The Double DQN target</span>
+*y* = *r* + γ Q̂(*s*′, argmaxₐ′ Q̂(*s*′, *a*′; θ); θ⁻)
+<span class="eq-w">The online network chooses the next action; the target network says how good it is.</span>
+</div>
 
 The two networks aren’t truly independent (θ⁻ is an old copy of θ), so the fix is partial — but it is a one-line change, and it reduced overestimation and improved scores across Atari.
 
@@ -114,7 +126,11 @@ The two networks aren’t truly independent (θ⁻ is an old copy of θ), so the
 
 The **dueling architecture** (Wang et al. 2016) splits the head after the convolutional trunk into a value stream V(*s*) and an advantage stream A(*s*, *a*), combined as
 
-Q(*s*, *a*) = V(*s*) + A(*s*, *a*) − (1/&#124;𝒜&#124;) Σₐ′ A(*s*, *a*′).
+<div class="eq" markdown="1">
+<span class="eq-k">The dueling aggregation</span>
+Q(*s*, *a*) = V(*s*) + A(*s*, *a*) − (1/&#124;𝒜&#124;) Σₐ′ A(*s*, *a*′)
+<span class="eq-w">Q is the value of the state plus how much better each action is than the average action. Subtracting the mean advantage stops value leaking between the two streams.</span>
+</div>
 
 Subtracting the mean makes the decomposition identifiable: without it, any constant could move between V and A. In many states the action barely matters — no enemy is near — and the V stream learns that from every transition, instead of each action’s value being learned separately.
 
@@ -273,6 +289,8 @@ Things to watch while it trains: the mean of Q(*s*, *a*) over a fixed set of hel
 
 <div class="callout ml"><span class="ct">ML brain</span>Three supervised-learning instincts transfer badly here. A falling loss is not progress: the labels move, so the TD loss can rise while the policy improves. Bigger is not automatically better: deep Q-networks lose plasticity and overfit to early data, which is why BBF resets layers periodically. And the training data distribution is created by the model itself, so a bug in the policy shows up as a data problem. What does transfer: the CNN encoder, Adam, gradient clipping, mixed precision for the forward pass, and — as Chapter 19 shows — image augmentation.</div>
 
+<div class="callout pitfall confuse"><span class="ct">Common confusions</span><ul><li><span class="myth">“DQN works because of the CNN.”</span><span class="fix">The CNN gives it eyes; replay and the target network make it stable. Together they turn each update into something close to supervised regression on a slowly moving target. Without them, Q-learning with a neural network often diverges — the deadly triad.</span></li><li><span class="myth">“The target network is a second model that is also trained.”</span><span class="fix">It is a frozen snapshot of the online network, copied over every few thousand steps. It receives no gradient. Its only job is to keep the regression target still for a while.</span></li><li><span class="myth">“The replay buffer is only there to reuse data.”</span><span class="fix">Reuse helps sample efficiency, but the bigger win is breaking the correlation between consecutive frames. Training on a random mix of old transitions makes the mini-batches look closer to i.i.d.</span></li><li><span class="myth">“Double DQN trains two networks.”</span><span class="fix">It reuses the two it already has: the online network picks the best next action, and the target network scores it. That one-line change removes most of the overestimation.</span></li></ul></div>
+
 ## Key Takeaways
 
 - Function approximation generalises across states; semi-gradient TD regresses V̂ towards a target built from V̂ itself, which is not the gradient of any objective.
@@ -287,7 +305,7 @@ Things to watch while it trains: the mean of Q(*s*, *a*) over a fixed set of hel
 <details class="check"><summary>Why is semi-gradient TD called “semi”?</summary><p>The target R + γV̂(S′; w) depends on w, but the update ignores that dependence and differentiates only V̂(S; w). It follows part of a gradient, and the result is not the gradient of any fixed objective.</p></details>
 <details class="check"><summary>Which leg of the deadly triad does each DQN device weaken?</summary><p>The target network weakens bootstrapping's instability by holding the target fixed between copies. The replay buffer doesn't remove off-policy data — it creates it — but its broad, slowly changing data distribution stabilises function approximation by breaking temporal correlations.</p></details>
 <details class="check"><summary>Why must the dueling head subtract the mean advantage?</summary><p>Q = V + A is unidentifiable: adding a constant to V and subtracting it from A gives the same Q. Forcing the advantages to average zero pins down V as the state's value.</p></details>
-<details class="check"><summary>Why does PER need importance-sampling weights?</summary><p>The update is an expectation over the replay distribution. Sampling high-error transitions more often changes that distribution and biases the solution; weighting each loss by (N·P(i))^−β undoes the change, fully at β = 1.</p></details>
+<details class="check"><summary>Why does PER need importance-sampling weights?</summary><p>The update is an expectation over the replay distribution. Sampling high-error transitions more often changes that distribution and biases the solution; weighting each loss by (N·P(i))<sup>−β</sup> undoes the change, fully at β = 1.</p></details>
 <details class="check"><summary>A paper reports Atari results with life-loss terminals and no sticky actions. What is the problem?</summary><p>Both make the task easier and more deterministic, so the numbers aren't comparable with results under the Machado et al. protocol — and deterministic environments reward memorising action sequences rather than learning a policy.</p></details>
 
 ## References

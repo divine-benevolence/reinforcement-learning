@@ -23,7 +23,10 @@ A policy can be deterministic — always the same action in the same state, writ
 
 Suppose the agent follows policy π from state *s* onward. The return it will get is random — the policy may be random, the environment is random — but it has an average. The <dfn id="c-state-value">state-value function</dfn> of π is that average:
 
-V^π(*s*) = 𝔼_π[ *G*ₜ ∣ *S*ₜ = *s* ]
+<div class="eq" markdown="1">
+<span class="eq-k">The state value</span>
+V<sup>π</sup>(*s*) = 𝔼<sub>π</sub>[ *G*ₜ ∣ *S*ₜ = *s* ]
+</div>
 
 “The return you can expect if you start in *s* and follow π.” A high value means a good place to be — for this policy. Values depend on the policy: the square next to the pit is fine for a careful agent and terrible for a random one.
 
@@ -31,15 +34,21 @@ V^π(*s*) = 𝔼_π[ *G*ₜ ∣ *S*ₜ = *s* ]
 
 Often we want to compare actions, not states. The <dfn id="c-action-value">action-value function</dfn> answers “what if I take action *a* now, then follow π?”:
 
-Q^π(*s*, *a*) = 𝔼_π[ *G*ₜ ∣ *S*ₜ = *s*, *A*ₜ = *a* ]
+<div class="eq" markdown="1">
+<span class="eq-k">The action value</span>
+Q<sup>π</sup>(*s*, *a*) = 𝔼<sub>π</sub>[ *G*ₜ ∣ *S*ₜ = *s*, *A*ₜ = *a* ]
+</div>
 
-V and Q are tightly linked. V is just Q averaged over what the policy would do: V^π(*s*) = Σₐ π(*a* ∣ *s*) Q^π(*s*, *a*).
+V and Q are tightly linked. V is just Q averaged over what the policy would do: V<sup>π</sup>(*s*) = Σₐ π(*a* ∣ *s*) Q<sup>π</sup>(*s*, *a*).
 
 ## Better than usual: the advantage
 
 Subtract the two and you get the most important quantity in modern RL. The <dfn id="c-advantage">advantage</dfn> of an action is
 
-A^π(*s*, *a*) = Q^π(*s*, *a*) − V^π(*s*)
+<div class="eq" markdown="1">
+<span class="eq-k">The advantage</span>
+A<sup>π</sup>(*s*, *a*) = Q<sup>π</sup>(*s*, *a*) − V<sup>π</sup>(*s*)
+</div>
 
 It answers: *how much better is this action than what the policy usually does here?* Positive advantage — do it more. Negative — do it less. Zero — it is exactly average. Notice the subtraction removes everything about how good the state is in general, leaving only the merit of the choice. PPO, RLHF and GRPO — the algorithms that train robots and language models — all boil down to “increase the probability of actions with positive advantage”. You will see this sentence again in Steps 11, 13 and 19.
 
@@ -84,7 +93,7 @@ If you knew Q, choosing well would be easy: in each state, pick the action with 
 
 ## The best policy
 
-Is there a best policy? Yes. Say policy π is at least as good as π′ if its value is at least as high in *every* state. For any finite MDP there is always a policy at least as good as all others: an <dfn id="c-optimal-policy">optimal policy</dfn>, written π*. Its value functions are written V* and Q*. There may be several optimal policies, but they all share the same V* and Q*, and any policy that is greedy with respect to Q* is optimal. So **if you can find Q*, you are done** — a fact Step 5 and Step 8 exploit.
+Is there a best policy? Yes. Say policy π is at least as good as π′ if its value is at least as high in *every* state. For any finite MDP there is always a policy at least as good as all others: an <dfn id="c-optimal-policy">optimal policy</dfn>, written π\*. Its value functions are written V\* and Q\*. There may be several optimal policies, but they all share the same V\* and Q\*, and any policy that is greedy with respect to Q\* is optimal. So **if you can find Q\*, you are done** — a fact Step 5 and Step 8 exploit.
 
 <figure class="plate"><div class="fig" data-fig="values"><noscript>The gridworld coloured by optimal state values, with Q-values per action and the optimal policy's path.</noscript></div><figcaption><b>V*, Q* and π* on the gridworld</b> (γ = 0.9, reward +1 at the ★, −1 in the pit). Switch between the three views; tick “slippery” to see how randomness in the environment changes the values and the best path.</figcaption></figure>
 
@@ -95,7 +104,7 @@ Is there a best policy? Yes. Say policy π is at least as good as π′ if its v
 <div class="recap"><span class="rk">So far</span>
 <ol>
 <li>A <b>policy</b> π maps states to actions; a <b>stochastic policy</b> gives probabilities π(a ∣ s).</li>
-<li>The <b>state value</b> V^π(s) is the expected return from s under π; the <b>action value</b> Q^π(s, a) is the expected return after taking a first.</li>
+<li>The <b>state value</b> V<sup>π</sup>(s) is the expected return from s under π; the <b>action value</b> Q<sup>π</sup>(s, a) is the expected return after taking a first.</li>
 <li>The <b>advantage</b> A = Q − V says how much better than average an action is — the signal modern algorithms push on.</li>
 <li>The <b>greedy</b> action maximises Q. An <b>optimal policy</b> π* beats or ties every other policy in every state; being greedy with respect to Q* is optimal.</li>
 </ol></div>
@@ -107,9 +116,9 @@ Is there a best policy? Yes. Say policy π is at least as good as π′ if its v
 ## Key Takeaways
 
 - The policy π is the agent's behaviour: deterministic (a = π(s)) or stochastic (π(a ∣ s)). LLMs are stochastic policies.
-- V^π(s) is the expected return from s under π; Q^π(s, a) the expected return after taking a first; V = Σₐ π(a∣s) Q(s, a).
+- V<sup>π</sup>(s) is the expected return from s under π; Q<sup>π</sup>(s, a) the expected return after taking a first; V = Σₐ π(a∣s) Q(s, a).
 - The advantage A = Q − V removes how good the state is and isolates the merit of the action.
-- Greedy = pick argmax Q. Greedy with respect to Q* is optimal, so finding Q* solves the MDP.
+- Greedy = pick argmax Q. Greedy with respect to Q\* is optimal, so finding Q\* solves the MDP.
 - Values always belong to a policy: change the policy and the values change.
 
 ## Check Yourself
@@ -128,4 +137,4 @@ Is there a best policy? Yes. Say policy π is at least as good as π′ if its v
 | Reinforcement Learning: An Introduction, 2nd ed. | Sutton & Barto, 2018 | [incompleteideas.net/book](http://incompleteideas.net/book/the-book-2nd.html) | §3.5–3.6: policies, value functions, optimal policies |
 | High-Dimensional Continuous Control Using Generalized Advantage Estimation | Schulman et al., 2016 | [arXiv:1506.02438](https://arxiv.org/abs/1506.02438) | The advantage as the policy-gradient signal |
 | Spinning Up in Deep RL: Key Concepts | OpenAI (Achiam), 2018 | [spinningup.openai.com](https://spinningup.openai.com/en/latest/spinningup/rl_intro.html) | Value functions and the advantage, plainly |
-| MDPs and values (this guide, Chapter 2) | divine-benevolence, 2026 | [02_mdps_and_values](02_mdps_and_values.md) | The same ideas at reference depth |
+| MDPs and values (this guide, Chapter 2) | divine-benevolence, 2026 | [Chapter 2](02_mdps_and_values.md) | The same ideas at reference depth |

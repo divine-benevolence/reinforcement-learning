@@ -21,7 +21,10 @@ We need a way to say how far the policy has moved, and a way to stop before it m
 
 The standard measure of how different two probability distributions are is the <dfn id="c-kl-divergence">KL divergence</dfn>:
 
+<div class="eq" markdown="1">
+<span class="eq-k">KL divergence</span>
 KL(*p* ‖ *q*) = Σₓ *p*(*x*) log [ *p*(*x*) / *q*(*x*) ]
+</div>
 
 It is zero exactly when the distributions are equal and grows as they differ. It is not symmetric: KL(*p* ‖ *q*) ≠ KL(*q* ‖ *p*) in general. For two policies, the KL between π<sub>old</sub>(· ∣ *s*) and π<sub>new</sub>(· ∣ *s*), averaged over the states in the batch, measures how much the update changed behaviour — in units of the policy’s own probabilities, not of its parameters. That matters: a tiny change to one weight can swing a softmax from 50/50 to 99/1, while a large change elsewhere might do nothing.
 
@@ -35,7 +38,10 @@ A <dfn id="c-trust-region">trust region</dfn> is a neighbourhood of the current 
 
 To estimate a new policy’s performance from old data, reweight by how much more likely each action is under the new policy — <span class="term" data-t="importance-sampling">importance sampling</span> again, as in Step 8. The weight is the <dfn id="c-probability-ratio">probability ratio</dfn>:
 
+<div class="eq" markdown="1">
+<span class="eq-k">The probability ratio</span>
 *r*ₜ(θ) = π<sub>θ</sub>(*a*ₜ ∣ *s*ₜ) / π<sub>θ<sub>old</sub></sub>(*a*ₜ ∣ *s*ₜ)
+</div>
 
 It is 1 before any update. The *surrogate objective* 𝔼[*r*ₜ(θ) Âₜ] estimates the new policy’s improvement over the old one, and at θ = θ<sub>old</sub> its gradient is exactly the policy gradient (because ∇*r* = *r* ∇ log π and *r* = 1). Maximise it without limit, though, and nothing stops *r* from running to 100 for one lucky action.
 
@@ -43,7 +49,10 @@ It is 1 before any update. The *surrogate objective* 𝔼[*r*ₜ(θ) Âₜ] esti
 
 <dfn id="c-ppo">PPO</dfn> (proximal policy optimisation; Schulman et al., 2017) keeps the trust-region idea and drops the second-order machinery. Its key ingredient is the <dfn id="c-clipped-objective">clipped objective</dfn>:
 
+<div class="eq" markdown="1">
+<span class="eq-k">PPO’s clipped objective</span>
 L<sup>CLIP</sup>(θ) = 𝔼ₜ [ min( *r*ₜ(θ) Âₜ , clip(*r*ₜ(θ), 1 − ε, 1 + ε) Âₜ ) ]  with ε ≈ 0.2
+</div>
 
 Read it case by case. If an action was **better than expected** (Â > 0), raising its probability helps — until the ratio reaches 1 + ε; beyond that the objective is flat, so there is no gradient pushing further. If it was **worse than expected** (Â < 0), lowering its probability helps until the ratio reaches 1 − ε, then stops. The `min` makes it a pessimistic bound: clipping can only ever remove incentive, never add it, so if an update has already made things *worse* for some action, that term is not clipped and the gradient pulls it back.
 
@@ -92,7 +101,7 @@ Look closely, though: action 2’s ratio ended at 0.406 / 0.25 ≈ 1.6, beyond 1
 
 A PPO iteration has four stages, and the numbers in the figure are the common defaults.
 
-<figure class="plate"><div class="fig" data-fig="ppoloop"><noscript>One PPO iteration: collect 8 environments × 128 steps; compute GAE advantages; optimise for 4 epochs of 4 minibatches with the clipped loss plus value loss minus entropy bonus; set π_old to π and repeat. Data is discarded after each round.</noscript></div><figcaption><b>One PPO iteration.</b> Click each stage. PPO is still on-policy: every round collects fresh data.</figcaption></figure>
+<figure class="plate"><div class="fig" data-fig="ppoloop"><noscript>One PPO iteration: collect 8 environments × 128 steps; compute GAE advantages; optimise for 4 epochs of 4 minibatches with the clipped loss plus value loss minus entropy bonus; set π<sub>old</sub> to π and repeat. Data is discarded after each round.</noscript></div><figcaption><b>One PPO iteration.</b> Click each stage. PPO is still on-policy: every round collects fresh data.</figcaption></figure>
 
 The full loss is the actor-critic loss from Step 12 with the policy term replaced by the clipped one: −L<sup>CLIP</sup> + 0.5 · value loss − 0.01 · entropy. Advantages come from <span class="term" data-t="gae">GAE</span> with λ = 0.95. Here is the inner loop in PyTorch, CleanRL-style:
 
@@ -175,4 +184,4 @@ RL losses don’t go steadily down the way supervised losses do — the data cha
 | Learning to Walk in Minutes Using Massively Parallel Deep RL | Rudin, Hoeller, Reist & Hutter, 2022 | [arXiv:2109.11978](https://arxiv.org/abs/2109.11978) | PPO for legged robots in GPU simulation |
 | Training language models to follow instructions with human feedback (InstructGPT) | Ouyang et al. / OpenAI, 2022 | [arXiv:2203.02155](https://arxiv.org/abs/2203.02155) | PPO as the RL algorithm in RLHF |
 | CleanRL | Huang et al., 2022 | [github.com/vwxyzjn/cleanrl](https://github.com/vwxyzjn/cleanrl) | Single-file PPO reference implementation |
-| PPO (this guide, Chapter 10) | divine-benevolence, 2026 | [10_ppo](10_ppo.md) | The same ideas at reference depth |
+| PPO (this guide, Chapter 10) | divine-benevolence, 2026 | [Chapter 10](10_ppo.md) | The same ideas at reference depth |

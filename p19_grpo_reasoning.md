@@ -55,7 +55,10 @@ The policy gradient needs an advantage for each sampled answer. PPO in RLHF gets
 
 The alternative is to let the data supply the <span class="term" data-t="baseline">baseline</span>. For each prompt, sample a *group* of *G* answers (*G* = 8 or 16 is typical) as <span class="term" data-t="rollout">rollouts</span>, score them all, and judge each answer against its own group:
 
+<div class="eq" markdown="1">
+<span class="eq-k">The group-relative advantage</span>
 Âᵢ = ( *r*ᵢ − mean(*r*₁ … *r*<sub>G</sub>) ) / std(*r*₁ … *r*<sub>G</sub>)
+</div>
 
 That is a <dfn id="c-group-advantage">group-relative advantage</dfn>: the group mean is a Monte Carlo estimate of how well the model usually does on *this* prompt — exactly what a value function would predict. Every token of answer *i* gets the same advantage Âᵢ.
 
@@ -293,4 +296,4 @@ trainer.train()                        # watch: reward, completion length, entro
 | Efficient Memory Management for LLM Serving with PagedAttention (vLLM) | Kwon et al., 2023 | [arXiv:2309.06180](https://arxiv.org/abs/2309.06180) | The rollout engine |
 | Training Verifiers to Solve Math Word Problems (GSM8K) | Cobbe et al. / OpenAI, 2021 | [arXiv:2110.14168](https://arxiv.org/abs/2110.14168) | The GSM8K dataset |
 | TRL GRPOTrainer | Hugging Face, 2025 | [huggingface.co/docs/trl](https://huggingface.co/docs/trl/main/en/grpo_trainer) | GRPO configuration and reward-function interface |
-| GRPO and reasoning (this guide, Chapters 17–18) | divine-benevolence, 2026 | [17_grpo_reasoning](17_grpo_reasoning.md) | The same ideas at reference depth, and the full recipe |
+| GRPO and reasoning (this guide, Chapters 17–18) | divine-benevolence, 2026 | [Chapter 17](17_grpo_reasoning.md) | The same ideas at reference depth, and the full recipe |

@@ -156,4 +156,4 @@ The fix is pessimism: stay close to what the data support. <dfn id="c-conservati
 | Offline Reinforcement Learning: Tutorial, Review, and Perspectives | Levine, Kumar, Tucker & Fu, 2020 | [arXiv:2005.01643](https://arxiv.org/abs/2005.01643) | Offline RL and its distribution-shift problem |
 | Conservative Q-Learning for Offline RL | Kumar, Zhou, Tucker & Levine, 2020 | [arXiv:2006.04779](https://arxiv.org/abs/2006.04779) | CQL |
 | Offline RL with Implicit Q-Learning | Kostrikov, Nair & Levine, 2022 | [arXiv:2110.06169](https://arxiv.org/abs/2110.06169) | IQL |
-| Models, imitation and offline RL (this guide, Chapter 12) | divine-benevolence, 2026 | [12_models_imitation_offline](12_models_imitation_offline.md) | The same ideas at reference depth |
+| Models, imitation and offline RL (this guide, Chapter 12) | divine-benevolence, 2026 | [Chapter 12](12_models_imitation_offline.md) | The same ideas at reference depth |

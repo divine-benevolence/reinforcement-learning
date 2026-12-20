@@ -21,19 +21,31 @@ Chapter 2 wrote V<sup>π</sup> as the solution of the Bellman expectation equati
 
 Two operators on value functions do all the work. For a policy π, the **Bellman expectation operator** is
 
-(𝒯<sup>π</sup>V)(*s*) = Σₐ π(*a* ∣ *s*) Σ<sub>*s*′,*r*</sub> *p*(*s*′, *r* ∣ *s*, *a*) [*r* + γV(*s*′)],
+<div class="eq" markdown="1">
+<span class="eq-k">The Bellman expectation operator 𝒯<sup>π</sup></span>
+(𝒯<sup>π</sup>V)(*s*) = Σₐ π(*a* ∣ *s*) Σ<sub>*s*′,*r*</sub> *p*(*s*′, *r* ∣ *s*, *a*) [*r* + γV(*s*′)]
+<span class="eq-w">Take any guess V. In every state, look one step ahead under π and replace the guess with “reward plus discounted guess at the next state”. Applied over and over, this converges to V<sup>π</sup>.</span>
+</div>
 
 and the **Bellman optimality operator** replaces the average over actions with a max:
 
-(𝒯*V)(*s*) = maxₐ Σ<sub>*s*′,*r*</sub> *p*(*s*′, *r* ∣ *s*, *a*) [*r* + γV(*s*′)].
+<div class="eq" markdown="1">
+<span class="eq-k">The Bellman optimality operator 𝒯\*</span>
+(𝒯\*V)(*s*) = maxₐ Σ<sub>*s*′,*r*</sub> *p*(*s*′, *r* ∣ *s*, *a*) [*r* + γV(*s*′)]
+<span class="eq-w">The same one-step look-ahead, but take the best action instead of averaging over the policy’s actions. Its fixed point is V\*.</span>
+</div>
 
-V<sup>π</sup> is the unique fixed point of 𝒯<sup>π</sup>, and V* is the unique fixed point of 𝒯*.
+V<sup>π</sup> is the unique fixed point of 𝒯<sup>π</sup>, and V\* is the unique fixed point of 𝒯\*.
 
 ## Why iteration converges
 
 Both operators are **γ-contractions** in the max-norm: for any two value functions U and V,
 
-‖𝒯U − 𝒯V‖<sub>∞</sub> ≤ γ ‖U − V‖<sub>∞</sub>.
+<div class="eq" markdown="1">
+<span class="eq-k">The contraction property</span>
+‖𝒯U − 𝒯V‖<sub>∞</sub> ≤ γ ‖U − V‖<sub>∞</sub>
+<span class="eq-w">One application brings any two guesses at least a factor γ closer together, measured at the state where they differ most. Keep applying it and every starting guess is squeezed onto the same answer.</span>
+</div>
 
 Each application shrinks the distance between any two estimates by at least a factor γ. By the Banach fixed-point theorem, repeated application from *any* starting point converges to the unique fixed point, with error shrinking like γᵏ. Two practical consequences: convergence slows as γ → 1 (about 1/(1 − γ) sweeps per factor-of-*e* reduction), and you can stop when the largest change in a sweep falls below a tolerance θ — the remaining error is then at most θγ/(1 − γ).
 
@@ -45,7 +57,7 @@ Each application shrinks the distance between any two estimates by at least a fa
 
 **Policy iteration** alternates the two: evaluate π fully, improve greedily, repeat. A finite MDP has finitely many deterministic policies and each iteration strictly improves until optimality, so it terminates — usually in surprisingly few iterations, because each one makes a large jump.
 
-**Value iteration** truncates evaluation to a single sweep and folds the improvement into it: V ← 𝒯*V. Each sweep is cheaper than a policy-iteration step; more sweeps are needed. In between lies *modified policy iteration*: a few evaluation sweeps per improvement.
+**Value iteration** truncates evaluation to a single sweep and folds the improvement into it: V ← 𝒯\*V. Each sweep is cheaper than a policy-iteration step; more sweeps are needed. In between lies *modified policy iteration*: a few evaluation sweeps per improvement.
 
 Here are both on FrozenLake, whose dynamics Gymnasium exposes as `env.unwrapped.P`:
 
@@ -125,9 +137,11 @@ DP remains the conceptual foundation, the right tool for small planning problems
 
 <div class="callout ml"><span class="ct">ML brain</span>Value iteration is fixed-point iteration — like running a recurrence until convergence — and the contraction argument is the same one that guarantees convergence of PageRank’s power iteration. Policy iteration resembles Newton’s method (few, expensive, large steps) while value iteration resembles gradient descent (many cheap ones). GPI is block-coordinate ascent on two coupled objectives, which is why “alternate critic and actor updates” feels natural.</div>
 
+<div class="callout pitfall confuse"><span class="ct">Common confusions</span><ul><li><span class="myth">“Dynamic programming learns from experience.”</span><span class="fix">DP never acts in the environment. It needs the full model <i>p</i>(<i>s</i>′, <i>r</i> ∣ <i>s</i>, <i>a</i>) and computes with it — that is <b>planning</b>. From Chapter 5 on, the model is replaced by sampled experience, and the same backups become learning algorithms.</span></li><li><span class="myth">“You must finish evaluating a policy before you improve it.”</span><span class="fix">Generalised policy iteration works with any amount of evaluation in between. Value iteration is the extreme case — one sweep, then improve — and on FrozenLake it needed 571 sweeps against policy iteration’s 1,992.</span></li><li><span class="myth">“The optimality equation can be solved with a matrix inverse, like the expectation equation.”</span><span class="fix">The max over actions makes it non-linear, so there is no closed form. That is why both operators are applied repeatedly until the values stop changing.</span></li><li><span class="myth">“Until the values converge, the greedy policy is wrong.”</span><span class="fix">The greedy policy usually becomes optimal long before the values settle. The remaining sweeps polish numbers, not decisions — which is why policy iteration stops when the policy stops changing.</span></li></ul></div>
+
 ## Key Takeaways
 
-- DP computes V<sup>π</sup> and V* by iterating the Bellman expectation and optimality operators as updates.
+- DP computes V<sup>π</sup> and V\* by iterating the Bellman expectation and optimality operators as updates.
 - Both operators are γ-contractions in the max-norm, so iteration converges from any start, geometrically, slower as γ → 1.
 - Policy improvement theorem: acting greedily on Q<sup>π</sup> never makes the policy worse.
 - Policy iteration = full evaluation + greedy improvement (few rounds); value iteration = one-sweep evaluation folded into a max (many cheap sweeps).

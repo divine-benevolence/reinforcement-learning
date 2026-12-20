@@ -204,4 +204,4 @@ Finally, a <dfn id="c-vla">vision-language-action model (VLA)</dfn> turns a visi
 | RT-2: Vision-Language-Action Models | Brohan et al. / Google DeepMind, 2023 | [arXiv:2307.15818](https://arxiv.org/abs/2307.15818) | Actions as tokens |
 | OpenVLA: An Open-Source Vision-Language-Action Model | Kim et al., 2024 | [arXiv:2406.09246](https://arxiv.org/abs/2406.09246) | An open VLA trained by behaviour cloning |
 | π0: A Vision-Language-Action Flow Model for General Robot Control | Black et al. / Physical Intelligence, 2024 | [arXiv:2410.24164](https://arxiv.org/abs/2410.24164) | A VLA with a continuous action expert |
-| RL from pixels and RL for vision models (this guide, Chapters 19–20) | divine-benevolence, 2026 | [19_rl_from_pixels](19_rl_from_pixels.md) | The same ideas at reference depth |
+| RL from pixels and RL for vision models (this guide, Chapters 19–20) | divine-benevolence, 2026 | [Chapter 19](19_rl_from_pixels.md) | The same ideas at reference depth |

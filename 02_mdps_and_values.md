@@ -33,7 +33,11 @@ In code, Gymnasium returns both flags: `obs, reward, terminated, truncated, info
 
 The agent maximises the **return** from each time step:
 
+<div class="eq" markdown="1">
+<span class="eq-k">The return</span>
 *G*ₜ = *r*ₜ₊₁ + γ *r*ₜ₊₂ + γ² *r*ₜ₊₃ + … = Σₖ γᵏ *r*ₜ₊ₖ₊₁ = *r*ₜ₊₁ + γ *G*ₜ₊₁
+<span class="eq-w">Add up every reward from the next step on, shrinking each one by another factor of γ the further away it is. The last form says the same thing recursively: the return now is the next reward plus γ times the return from the next step.</span>
+</div>
 
 The recursion on the right is the seed of everything in Chapter 3. The discount γ has three readings, all useful:
 
@@ -64,7 +68,13 @@ A **policy** π(*a* ∣ *s*) gives a probability for each action in each state; 
 - **Action value:** Q<sup>π</sup>(*s*, *a*) = 𝔼<sub>π</sub>[*G*ₜ ∣ *s*ₜ = *s*, *a*ₜ = *a*] — take *a* first, then follow π.
 - **Advantage:** A<sup>π</sup>(*s*, *a*) = Q<sup>π</sup>(*s*, *a*) − V<sup>π</sup>(*s*) — how much better *a* is than the policy’s average action in *s*. By construction 𝔼<sub>a∼π</sub>[A<sup>π</sup>(*s*, *a*)] = 0.
 
-They are tied together by V<sup>π</sup>(*s*) = Σₐ π(*a* ∣ *s*) Q<sup>π</sup>(*s*, *a*) and Q<sup>π</sup>(*s*, *a*) = Σ *p*(*s*′, *r* ∣ *s*, *a*) [*r* + γ V<sup>π</sup>(*s*′)].
+They are tied together in both directions:
+
+<div class="eq" markdown="1">
+<span class="eq-k">How V and Q relate</span>
+V<sup>π</sup>(*s*) = Σₐ π(*a* ∣ *s*) Q<sup>π</sup>(*s*, *a*)<br>Q<sup>π</sup>(*s*, *a*) = Σ<sub>*s*′, *r*</sub> *p*(*s*′, *r* ∣ *s*, *a*) [*r* + γ V<sup>π</sup>(*s*′)]
+<span class="eq-w">A state’s value is the policy’s average over its action values. An action’s value is the reward it brings plus the discounted value of wherever it leads.</span>
+</div>
 
 <figure class="plate"><div class="fig" data-fig="values"><noscript>A gridworld showing optimal state values V*, action values Q* and the optimal policy as arrows, with a slip-probability control.</noscript></div><figcaption><b>Values on a gridworld.</b> Toggle between V*, Q* and the greedy policy; add slip and watch the optimal route change.</figcaption></figure>
 
@@ -74,7 +84,11 @@ Why do algorithms care which one they estimate? Q lets you act without a model (
 
 Substituting the recursion *G*ₜ = *r*ₜ₊₁ + γ*G*ₜ₊₁ into the definition of V<sup>π</sup> gives the **Bellman expectation equation**:
 
+<div class="eq" markdown="1">
+<span class="eq-k">The Bellman expectation equation</span>
 V<sup>π</sup>(*s*) = Σₐ π(*a* ∣ *s*) Σ<sub>*s*′, *r*</sub> *p*(*s*′, *r* ∣ *s*, *a*) [ *r* + γ V<sup>π</sup>(*s*′) ]
+<span class="eq-w">A state’s value is an average — over the actions the policy might take and the outcomes the world might produce — of the immediate reward plus the discounted value of where you land.</span>
+</div>
 
 For a finite MDP this is a system of &#124;𝒮&#124; *linear* equations. In matrix form, with **P**<sup>π</sup> the state-to-state transition matrix under π and **r**<sup>π</sup> the expected one-step reward from each state, **v** = **r**<sup>π</sup> + γ**P**<sup>π</sup>**v**, so **v** = (**I** − γ**P**<sup>π</sup>)⁻¹ **r**<sup>π</sup>. For the recycling robot, with made-up parameters, we can evaluate a policy exactly — and, because there are only 2 × 3 = 6 deterministic policies, find the best one by checking them all:
 
@@ -124,7 +138,7 @@ With these numbers, “search when the battery is high, recharge when it is low�
 
 ## Optimality
 
-A policy π is at least as good as π′ if V<sup>π</sup>(*s*) ≥ V<sup>π′</sup>(*s*) for all states. An **optimal policy** π* is at least as good as every other; all optimal policies share the **optimal value functions** V*(*s*) = max<sub>π</sub> V<sup>π</sup>(*s*) and Q*(*s*, *a*) = max<sub>π</sub> Q<sup>π</sup>(*s*, *a*). Once you have Q*, acting optimally is trivial: π*(*s*) = argmaxₐ Q*(*s*, *a*). They satisfy the **Bellman optimality equations** — the expectation equations with the average over actions replaced by a max — which are the subject of Chapter 3.
+A policy π is at least as good as π′ if V<sup>π</sup>(*s*) ≥ V<sup>π′</sup>(*s*) for all states. An **optimal policy** π\* is at least as good as every other; all optimal policies share the **optimal value functions** V\*(*s*) = max<sub>π</sub> V<sup>π</sup>(*s*) and Q\*(*s*, *a*) = max<sub>π</sub> Q<sup>π</sup>(*s*, *a*). Once you have Q\*, acting optimally is trivial: π\*(*s*) = argmaxₐ Q\*(*s*, *a*). They satisfy the **Bellman optimality equations** — the expectation equations with the average over actions replaced by a max — which are the subject of Chapter 3.
 
 ## When the state is hidden: POMDPs
 
@@ -132,13 +146,15 @@ In a **partially observable MDP** the agent receives observations *o*ₜ that ca
 
 <div class="callout ml"><span class="ct">ML brain</span>The Bellman expectation equation is a fixed point you already know: v = r + γPv is the same structure as PageRank (with γ as the damping factor) and as the stationary equations of a Markov chain with rewards. The advantage is a centred score — exactly the “subtract the mean” you do before using a signal as a weight — and its zero mean under π is why the policy gradient can use it without bias.</div>
 
+<div class="callout pitfall confuse"><span class="ct">Common confusions</span><ul><li><span class="myth">“The state is whatever the environment returns.”</span><span class="fix">Being Markov is a property of the representation <i>you</i> choose. A single Atari frame is not Markov, because it shows no velocity; four stacked frames nearly are. If the observation leaves out something that matters, you are in a POMDP, and the policy needs memory.</span></li><li><span class="myth">“V and Q describe the environment.”</span><span class="fix">V<sup>π</sup> and Q<sup>π</sup> describe <i>a policy</i> acting in an environment. Change the policy and they change too: in the recycling-robot table, V(high) ranges from 10.00 to 16.95 depending on the policy. Only V* and Q* belong to the environment alone.</span></li><li><span class="myth">“Hitting the time limit ends the episode, so it is a terminal state.”</span><span class="fix">A time limit is <b>truncation</b>. The state still has a future, so the learning target should still include γV(<i>s</i>′). Treat it as terminal and the critic learns that the clock itself is a disaster.</span></li><li><span class="myth">“γ is a stability knob, like the learning rate.”</span><span class="fix">γ changes the problem. With γ = 0.9 a reward 30 steps away is worth 4% of one now, so the best policy for γ = 0.9 can differ from the best policy for γ = 0.99.</span></li><li><span class="myth">“A positive reward means a positive advantage.”</span><span class="fix">The advantage compares an action with what the policy <i>usually</i> gets from that state. A large reward can have a negative advantage if the policy normally does even better there.</span></li></ul></div>
+
 ## Key Takeaways
 
 - An MDP is states, actions, dynamics p(s′, r ∣ s, a) and a discount; the Markov property is a property of the state you choose.
 - Distinguish termination (no future) from truncation (a time limit): bootstrapping depends on it.
 - The return G = r + γG′; γ sets an effective horizon of about 1/(1 − γ).
 - V, Q and the advantage A = Q − V measure a policy’s expected return; A averages to zero under the policy.
-- For a known finite MDP, V<sup>π</sup> solves a linear system; optimal policies exist and are greedy with respect to Q*.
+- For a known finite MDP, V<sup>π</sup> solves a linear system; optimal policies exist and are greedy with respect to Q\*.
 - Partial observability is handled with frame stacks, histories, recurrent memory or learned latent states.
 
 ## Check Yourself

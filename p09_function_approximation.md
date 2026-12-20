@@ -137,4 +137,4 @@ DQN, next step, uses all three ingredients at once. The reason it works anyway i
 | An Analysis of Temporal-Difference Learning with Function Approximation | Tsitsiklis & Van Roy, 1997 | [doi:10.1109/9.580874](https://doi.org/10.1109/9.580874) | Convergence of on-policy linear TD; divergence off-policy |
 | Residual Algorithms: Reinforcement Learning with Function Approximation | Baird, 1995 | [ICML 1995](https://doi.org/10.1016/B978-1-55860-377-6.50013-X) | Baird’s counterexample; full-gradient versus semi-gradient |
 | Deep Reinforcement Learning and the Deadly Triad | van Hasselt et al., 2018 | [arXiv:1812.02648](https://arxiv.org/abs/1812.02648) | How often the triad causes divergence in deep RL in practice |
-| DQN (this guide, Chapter 7) | divine-benevolence, 2026 | [07_dqn](07_dqn.md) | The same ideas at reference depth |
+| DQN (this guide, Chapter 7) | divine-benevolence, 2026 | [Chapter 7](07_dqn.md) | The same ideas at reference depth |

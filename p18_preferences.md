@@ -21,7 +21,10 @@ The result is <dfn id="c-preference-data">preference data</dfn>: triples (prompt
 
 To learn a reward from comparisons we need a model of how rewards produce preferences. The standard one is the <dfn id="c-bradley-terry">Bradley–Terry model</dfn> (1952), originally for ranking chess players and sports teams:
 
+<div class="eq" markdown="1">
+<span class="eq-k">The Bradley–Terry model</span>
 P(*y*<sub>w</sub> ≻ *y*<sub>l</sub> ∣ *x*) = σ( *r*(*x*, *y*<sub>w</sub>) − *r*(*x*, *y*<sub>l</sub>) )
+</div>
 
 where σ is the logistic sigmoid. Only reward *differences* matter: a gap of 0 means a coin flip; a gap of 2 means the better answer wins about 88% of the time. Fitting *r* to data is then logistic regression on pairs: minimise −log σ(*r*(*x*, *y*<sub>w</sub>) − *r*(*x*, *y*<sub>l</sub>)).
 
@@ -99,17 +102,23 @@ This is the deep reason for the KL penalty: it limits how far the policy can mov
 
 ## DPO: skip the reward model
 
-In 2023, Rafailov and colleagues noticed something in the closed form from Step 17. The KL-regularised optimum π*(*y* ∣ *x*) ∝ π<sub>ref</sub>(*y* ∣ *x*) exp(*r*(*x*, *y*)/β) can be solved for the reward:
+In 2023, Rafailov and colleagues noticed something in the closed form from Step 17. The KL-regularised optimum π\*(*y* ∣ *x*) ∝ π<sub>ref</sub>(*y* ∣ *x*) exp(*r*(*x*, *y*)/β) can be solved for the reward:
 
-*r*(*x*, *y*) = β log [ π*(*y* ∣ *x*) / π<sub>ref</sub>(*y* ∣ *x*) ] + (a term that depends only on *x*)
+<div class="eq" markdown="1">
+<span class="eq-k">Reward, written in terms of policies</span>
+*r*(*x*, *y*) = β log [ π\*(*y* ∣ *x*) / π<sub>ref</sub>(*y* ∣ *x*) ] + (a term that depends only on *x*)
+</div>
 
 Substitute that into the Bradley–Terry loss. The *x*-only term cancels in the difference, and what remains is a loss on the policy itself:
 
+<div class="eq" markdown="1">
+<span class="eq-k">The DPO loss</span>
 L<sub>DPO</sub>(θ) = −𝔼 [ log σ( β log π<sub>θ</sub>(*y*<sub>w</sub> ∣ *x*)/π<sub>ref</sub>(*y*<sub>w</sub> ∣ *x*) − β log π<sub>θ</sub>(*y*<sub>l</sub> ∣ *x*)/π<sub>ref</sub>(*y*<sub>l</sub> ∣ *x*) ) ]
+</div>
 
 That is <dfn id="c-dpo">DPO</dfn> (direct preference optimisation): a classification loss on preference pairs that raises the chosen answer’s log-probability relative to the <span class="term" data-t="reference-model">reference model</span> and lowers the rejected one’s. No reward model, no sampling, no critic, no PPO — just two forward passes (policy and reference) per pair and a supervised-style training loop. The policy *is* the reward model: β log(π<sub>θ</sub>/π<sub>ref</sub>) is its implicit reward.
 
-<figure class="plate"><div class="fig" data-fig="dpo"><noscript>DPO replaces the reward model and RL loop with one loss on preference pairs, using the implicit reward β·log(π/π_ref).</noscript></div><figcaption><b>From RLHF to DPO.</b> The reward model disappears into the policy.</figcaption></figure>
+<figure class="plate"><div class="fig" data-fig="dpo"><noscript>DPO replaces the reward model and RL loop with one loss on preference pairs, using the implicit reward β·log(π/π<sub>ref</sub>).</noscript></div><figcaption><b>From RLHF to DPO.</b> The reward model disappears into the policy.</figcaption></figure>
 
 The claim that DPO and RLHF share an optimum can be checked. Using the four answers from Step 17, generate preferences from the true reward with Bradley–Terry, train a policy with the DPO loss alone, and compare it with RLHF’s closed-form answer:
 
@@ -232,4 +241,4 @@ Human comparisons are slow and expensive. <dfn id="c-rlaif">RLAIF</dfn> (RL from
 | UltraFeedback | Cui et al., 2023 | [arXiv:2310.01377](https://arxiv.org/abs/2310.01377) | A large AI-rated preference dataset |
 | Zephyr: Direct Distillation of LM Alignment | Tunstall et al., 2023 | [arXiv:2310.16944](https://arxiv.org/abs/2310.16944) | DPO on UltraFeedback in practice |
 | TRL | Hugging Face, 2024 | [github.com/huggingface/trl](https://github.com/huggingface/trl) | `DPOTrainer`, `RewardTrainer` |
-| RLHF and DPO (this guide, Chapters 15–16) | divine-benevolence, 2026 | [15_rlhf](15_rlhf.md) | The same ideas at reference depth |
+| RLHF and DPO (this guide, Chapters 15–16) | divine-benevolence, 2026 | [Chapter 15](15_rlhf.md) | The same ideas at reference depth |

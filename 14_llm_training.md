@@ -52,13 +52,21 @@ What makes this RL problem unusual compared with Atari or robots: the policy sta
 
 Post-training almost always optimises
 
-J(π) = 𝔼<sub>x∼𝒟, y∼π(·∣x)</sub>[ R(*x*, *y*) ] − β 𝔼<sub>x∼𝒟</sub>[ KL(π(· ∣ *x*) ‖ π<sub>ref</sub>(· ∣ *x*)) ],
+<div class="eq" markdown="1">
+<span class="eq-k">The KL-regularised objective</span>
+J(π) = 𝔼<sub>x∼𝒟, y∼π(·∣x)</sub>[ R(*x*, *y*) ] − β 𝔼<sub>x∼𝒟</sub>[ KL(π(· ∣ *x*) ‖ π<sub>ref</sub>(· ∣ *x*)) ]
+<span class="eq-w">Generate answers that score highly, but pay β for every nat of divergence from the reference model’s distribution.</span>
+</div>
 
 where π<sub>ref</sub> is a frozen copy of the starting model (usually the SFT checkpoint). The KL term does three jobs: it stops the policy from collapsing onto a few high-reward strings, it limits **reward hacking** by keeping the policy where the reward model was trained, and it preserves the general abilities of the base model.
 
 The objective has a **closed-form optimum**. For each prompt, it is 𝔼<sub>π</sub>[R − β log(π/π<sub>ref</sub>)], and the Gibbs variational principle gives
 
-π\*(*y* ∣ *x*) = π<sub>ref</sub>(*y* ∣ *x*) exp(R(*x*, *y*)/β) / Z(*x*),  Z(*x*) = Σ<sub>y</sub> π<sub>ref</sub>(*y* ∣ *x*) exp(R(*x*, *y*)/β).
+<div class="eq" markdown="1">
+<span class="eq-k">Its closed-form optimum</span>
+π\*(*y* ∣ *x*) = π<sub>ref</sub>(*y* ∣ *x*) exp(R(*x*, *y*)/β) / Z(*x*),  Z(*x*) = Σ<sub>y</sub> π<sub>ref</sub>(*y* ∣ *x*) exp(R(*x*, *y*)/β)
+<span class="eq-w">Take the reference model’s distribution and multiply each answer’s probability by exp(reward/β), then renormalise. RL can only reweight what the reference could already produce.</span>
+</div>
 
 The optimal policy is the reference **reweighted** by exponentiated reward. Large β barely moves it; small β concentrates it on the highest-reward responses the reference could produce. Two consequences follow. RL with a KL penalty can only redistribute probability among responses the reference already assigns some mass to — it sharpens rather than invents. And the equation can be inverted to express the reward in terms of the policy, which is the starting point of DPO (Chapter 16).
 
@@ -116,7 +124,11 @@ The policy gradient is only correct if the log-probabilities in the loss are tho
 
 RL fine-tuning holds several models at once: the policy being trained, the frozen reference, and depending on the method a reward model and a value model (PPO needs all four; GRPO two or three; DPO two). Full fine-tuning with AdamW costs about 16 bytes per parameter for weights, gradients, fp32 master weights and two optimiser moments. **LoRA** (Hu et al. 2022) freezes the base weights W₀ and learns a low-rank update:
 
-W = W₀ + (α/*r*) B A,  B ∈ ℝ<sup>d×r</sup>, A ∈ ℝ<sup>r×k</sup>, *r* ≪ min(*d*, *k*),
+<div class="eq" markdown="1">
+<span class="eq-k">The LoRA update</span>
+W = W₀ + (α/*r*) B A,  B ∈ ℝ<sup>d×r</sup>, A ∈ ℝ<sup>r×k</sup>, *r* ≪ min(*d*, *k*)
+<span class="eq-w">Freeze W₀ and learn a correction that is the product of two thin matrices of rank <i>r</i>. B starts at zero, so training starts exactly at the base model.</span>
+</div>
 
 with B initialised to zero so training starts exactly at the base model. An adapter on a *d* × *k* matrix adds only *r*(*d* + *k*) trainable parameters:
 
@@ -160,13 +172,15 @@ An RL step for an LLM has two very different phases:
 
 After each update the new weights must be synced to the rollout engine. Frameworks differ in how they arrange this: colocated on the same GPUs, split across GPU pools, or asynchronous with slightly stale policies, corrected by importance weights. TRL (Hugging Face), OpenRLHF, veRL and others implement the full loop. Chapter 18 builds a complete small run with TRL.
 
-<div class="callout ml"><span class="ct">ML brain</span>From an optimisation point of view, RL post-training is a weighted SFT loop on self-generated data: generate, score, weight each sequence's log-likelihood by its advantage, step. The KL-regularised optimum π_ref·exp(R/β) is the same object as a tempered posterior or an energy-based reweighting of a prior. β plays the role of temperature, and the "prior" is everything pre-training taught. That is also why RL post-training mostly <i>sharpens</i> existing abilities: reweighting can't put mass where the prior has none.</div>
+<div class="callout ml"><span class="ct">ML brain</span>From an optimisation point of view, RL post-training is a weighted SFT loop on self-generated data: generate, score, weight each sequence's log-likelihood by its advantage, step. The KL-regularised optimum π<sub>ref</sub>·exp(R/β) is the same object as a tempered posterior or an energy-based reweighting of a prior. β plays the role of temperature, and the "prior" is everything pre-training taught. That is also why RL post-training mostly <i>sharpens</i> existing abilities: reweighting can't put mass where the prior has none.</div>
+
+<div class="callout pitfall confuse"><span class="ct">Common confusions</span><ul><li><span class="myth">“RL is how language models learn language.”</span><span class="fix">Pre-training and SFT do almost all of that. RL post-training changes which of the behaviours the model already has get produced, using the model’s own samples and a score.</span></li><li><span class="myth">“The KL penalty is regularisation, like weight decay.”</span><span class="fix">It is measured on outputs — distributions over text — not on weights. It keeps the policy where the reward is trustworthy, and it fixes the optimum: π* ∝ π<sub>ref</sub> exp(R/β).</span></li><li><span class="myth">“Every token gets its own reward.”</span><span class="fix">Usually the whole response gets one score at the end. Per-token signals come from the per-token KL terms and from the advantage estimator (a critic in PPO, a group mean in GRPO).</span></li><li><span class="myth">“LoRA is a weaker kind of RL.”</span><span class="fix">LoRA mainly saves memory: you train, and keep optimiser state for, about 2% of the parameters or less (Qwen2.5-1.5B: about 25 GB of training state down to 3.4 GB). Recent evidence suggests it matches full fine-tuning for RL even at small ranks. As a bonus, switching the adapter off gives you the reference model for free.</span></li></ul></div>
 
 ## Key Takeaways
 
 - The pipeline is pre-training → (mid-training) → SFT → preference optimisation → RL with verifiable rewards, with distillation to spread results to small models; the first stages are behaviour cloning, the last ones RL.
 - An LLM is a policy in a token MDP with known deterministic transitions and a sequence-level reward; equivalently, a contextual bandit over whole responses.
-- The KL-regularised objective has the optimum π* ∝ π<sub>ref</sub> exp(R/β): RL reweights the reference rather than inventing new behaviour.
+- The KL-regularised objective has the optimum π\* ∝ π<sub>ref</sub> exp(R/β): RL reweights the reference rather than inventing new behaviour.
 - KL is estimated from samples: k3 is unbiased and low-variance near the reference; the penalty can live in the reward (classic RLHF) or in the loss (GRPO), with different gradients.
 - Sample at temperature 1 without truncation, recompute log-probs in the trainer, and mask prompt tokens, to stay on-policy.
 - LoRA cuts memory by an order of magnitude and makes the reference model free (disable the adapter); generation dominates the cost of an RL step.
@@ -174,9 +188,9 @@ After each update the new weights must be synced to the rollout engine. Framewor
 ## Check Yourself
 
 <details class="check"><summary>Why is pre-training "behaviour cloning", and what limit does that impose?</summary><p>It maximises the likelihood of human-written next tokens given the prefix — imitating a demonstrator's actions in its states. It can at best match the distribution of the demonstrations and never learns from the consequences of its own mistakes.</p></details>
-<details class="check"><summary>What happens to the KL-regularised optimum as β → 0 and as β → ∞?</summary><p>As β → 0, π* concentrates on the highest-reward responses in the reference's support (pure reward maximisation, maximal hacking risk). As β → ∞, π* → π_ref (no change at all).</p></details>
+<details class="check"><summary>What happens to the KL-regularised optimum as β → 0 and as β → ∞?</summary><p>As β → 0, π* concentrates on the highest-reward responses in the reference's support (pure reward maximisation, maximal hacking risk). As β → ∞, π* → π<sub>ref</sub> (no change at all).</p></details>
 <details class="check"><summary>Why does top-p sampling during rollouts bias the policy gradient?</summary><p>Tokens are drawn from a truncated, renormalised distribution, but the loss uses log-probs from the full softmax. The samples aren't from the policy being differentiated, so the gradient estimate is off-policy without a correction.</p></details>
-<details class="check"><summary>How does LoRA make the reference model free?</summary><p>The base weights are frozen, so turning the adapter off recovers the original model exactly. The same weights in memory compute both π_θ (adapter on) and π_ref (adapter off).</p></details>
+<details class="check"><summary>How does LoRA make the reference model free?</summary><p>The base weights are frozen, so turning the adapter off recovers the original model exactly. The same weights in memory compute both π_θ (adapter on) and π<sub>ref</sub> (adapter off).</p></details>
 
 ## References
 
@@ -188,7 +202,7 @@ After each update the new weights must be synced to the rollout engine. Framewor
 | Fine-Tuning Language Models from Human Preferences | Ziegler et al., 2019 | [arXiv:1909.08593](https://arxiv.org/abs/1909.08593) | KL-regularised RL for LMs |
 | DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via RL | DeepSeek-AI, 2025 | [arXiv:2501.12948](https://arxiv.org/abs/2501.12948) | RL with verifiable rewards; distillation to small models |
 | Tülu 3: Pushing Frontiers in Open Language Model Post-Training | Lambert et al., 2024 | [arXiv:2411.15124](https://arxiv.org/abs/2411.15124) | An open SFT → DPO → RLVR recipe |
-| RL with KL penalties is better viewed as Bayesian inference | Korbak, Perez & Buckley, 2022 | [arXiv:2205.11275](https://arxiv.org/abs/2205.11275) | π* ∝ π_ref exp(R/β) as a posterior |
+| RL with KL penalties is better viewed as Bayesian inference | Korbak, Perez & Buckley, 2022 | [arXiv:2205.11275](https://arxiv.org/abs/2205.11275) | π\* ∝ π<sub>ref</sub> exp(R/β) as a posterior |
 | Approximating KL Divergence | Schulman, 2020 | [joschu.net/blog/kl-approx.html](http://joschu.net/blog/kl-approx.html) | k1, k2, k3 estimators |
 | On the Design of KL-Regularized Policy Gradient Algorithms for LLM Reasoning | Zhang et al., 2025 | [arXiv:2505.17508](https://arxiv.org/abs/2505.17508) | KL in reward versus in loss |
 | LoRA: Low-Rank Adaptation of Large Language Models | Hu et al., 2022 | [arXiv:2106.09685](https://arxiv.org/abs/2106.09685) | LoRA |

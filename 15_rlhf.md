@@ -28,11 +28,19 @@ Preferences are noisy. In InstructGPT, labellers agreed with each other about 73
 
 The **Bradley–Terry** model (1952) assumes each response has a latent score *r*, and
 
-P(*y*<sub>w</sub> ≻ *y*<sub>l</sub> ∣ *x*) = σ(*r*(*x*, *y*<sub>w</sub>) − *r*(*x*, *y*<sub>l</sub>)),
+<div class="eq" markdown="1">
+<span class="eq-k">The Bradley–Terry model</span>
+P(*y*<sub>w</sub> ≻ *y*<sub>l</sub> ∣ *x*) = σ(*r*(*x*, *y*<sub>w</sub>) − *r*(*x*, *y*<sub>l</sub>))
+<span class="eq-w">The probability that a person prefers <i>y</i><sub>w</sub> is the logistic function of how much higher its score is. Equal scores give 50:50; a gap of 2 gives about 88:12.</span>
+</div>
 
 where σ is the logistic function. Fitting it by maximum likelihood gives the reward-model loss
 
-L(φ) = −𝔼<sub>(x, y<sub>w</sub>, y<sub>l</sub>)</sub>[ log σ(*r*<sub>φ</sub>(*x*, *y*<sub>w</sub>) − *r*<sub>φ</sub>(*x*, *y*<sub>l</sub>)) ],
+<div class="eq" markdown="1">
+<span class="eq-k">The reward-model loss</span>
+L(φ) = −𝔼<sub>(x, y<sub>w</sub>, y<sub>l</sub>)</sub>[ log σ(*r*<sub>φ</sub>(*x*, *y*<sub>w</sub>) − *r*<sub>φ</sub>(*x*, *y*<sub>l</sub>)) ]
+<span class="eq-w">Binary cross-entropy on score <i>differences</i>: make the chosen response’s score exceed the rejected one’s by as much as the data supports.</span>
+</div>
 
 which is binary cross-entropy on score *differences*. Only differences are identified, so any constant can be added to *r* per prompt — reward models are normalised afterwards, typically to mean zero over SFT samples. For rankings, the **Plackett–Luce** model generalises it: the probability of a full ranking is the product of “pick the best of the remaining” softmaxes.
 
@@ -104,7 +112,11 @@ PPO for RLHF keeps four networks:
 
 The reward fed to PPO is **per token**: the KL penalty at every generated token, plus the reward-model score at the last one.
 
-*r*<sub>t</sub> = −β [log π<sub>θ</sub>(*y*<sub>t</sub> ∣ ·) − log π<sub>ref</sub>(*y*<sub>t</sub> ∣ ·)] + 𝟙[*t* = *T*] · *r*<sub>φ</sub>(*x*, *y*).
+<div class="eq" markdown="1">
+<span class="eq-k">The per-token reward in PPO-based RLHF</span>
+*r*<sub>t</sub> = −β [log π<sub>θ</sub>(*y*<sub>t</sub> ∣ ·) − log π<sub>ref</sub>(*y*<sub>t</sub> ∣ ·)] + 𝟙[*t* = *T*] · *r*<sub>φ</sub>(*x*, *y*)
+<span class="eq-w">Every token pays a KL penalty for drifting from the reference; the last token also receives the reward model’s score for the whole response.</span>
+</div>
 
 ```python
 import numpy as np
@@ -202,6 +214,8 @@ AI judges bring their own biases: preferring the first-listed response (position
 
 <div class="callout ml"><span class="ct">ML brain</span>The reward model is a pairwise ranking model — a learning-to-rank problem with a logistic (RankNet) loss — and everything you know about label noise, calibration and distribution shift in classifiers applies. Reward hacking is adversarial examples, found by gradient ascent through the policy instead of through the input: the policy is an optimiser searching for inputs on which a fixed classifier is confidently wrong. The usual defences carry over: ensembles, staying near the training distribution (KL), retraining on the adversary's examples (iterative RLHF).</div>
 
+<div class="callout pitfall confuse"><span class="ct">Common confusions</span><ul><li><span class="myth">“The reward model knows what people want.”</span><span class="fix">It is a classifier fitted to a limited set of comparisons. Away from that data it is wrong in ways an optimiser will find. In this chapter’s simulation the true quality peaked at 0.84, then fell to −0.71 as optimisation pressure grew.</span></li><li><span class="myth">“Reward-model scores are absolute.”</span><span class="fix">Bradley–Terry pins down only <i>differences</i> between scores, so any constant offset is arbitrary. Normalise scores before using them as RL rewards.</span></li><li><span class="myth">“A smaller β is always better, because the policy can improve more.”</span><span class="fix">A smaller β lets the policy move further from the reference — and further from where the reward model is right. Gold reward peaked at β = 0.7, not at the smallest β.</span></li><li><span class="myth">“Noisy labels just slow learning down.”</span><span class="fix">With 25% of labels flipped, ranking accuracy barely moved, but the learned reward scale shrank from 1.73 to about 0.5. A compressed scale silently changes the effective strength of the KL penalty.</span></li></ul></div>
+
 ## Key Takeaways
 
 - Humans compare responses more reliably than they score them; preference data is noisy (≈ 73% inter-annotator agreement in InstructGPT).
@@ -213,7 +227,7 @@ AI judges bring their own biases: preferring the first-listed response (position
 
 ## Check Yourself
 
-<details class="check"><summary>Why does Bradley–Terry only identify reward differences?</summary><p>The likelihood depends only on σ(r_w − r_l). Adding any constant (per prompt) to every response's reward leaves all differences, and therefore the likelihood, unchanged.</p></details>
+<details class="check"><summary>Why does Bradley–Terry only identify reward differences?</summary><p>The likelihood depends only on σ(r<sub>w</sub> − r<sub>l</sub>). Adding any constant (per prompt) to every response's reward leaves all differences, and therefore the likelihood, unchanged.</p></details>
 <details class="check"><summary>A reward model reaches 72% held-out accuracy. Is it bad?</summary><p>Not necessarily. If annotators agree only about 73% of the time, 72% may be close to the ceiling. Judge it by downstream effect (best-of-N quality, RL outcomes) and on RewardBench-style categories.</p></details>
 <details class="check"><summary>Why is the KL penalty applied per token rather than once per sequence?</summary><p>The sequence KL is a sum of per-token log-ratios, so distributing it gives the same total while letting GAE attribute KL cost to the tokens that caused it — dense feedback instead of one number at the end.</p></details>
 <details class="check"><summary>Why must the stopping point for RLHF be chosen with a different judge from the training reward model?</summary><p>The training reward model keeps improving even after true quality starts falling — that is what over-optimisation means. Only an independent signal (a gold model, humans, held-out evals) can show where the peak is.</p></details>

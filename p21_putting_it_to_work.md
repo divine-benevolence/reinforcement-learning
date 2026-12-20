@@ -211,4 +211,4 @@ This guide promised two things you would be able to do. Here they are as checkli
 | Gymnasium wrappers | Farama Foundation, 2024 | [gymnasium.farama.org](https://gymnasium.farama.org/api/wrappers/) | `NormalizeObservation`, `NormalizeReward`, `ClipAction`, `RecordEpisodeStatistics` |
 | CleanRL | Huang et al., 2022 | [github.com/vwxyzjn/cleanrl](https://github.com/vwxyzjn/cleanrl) | Reference implementations to test against |
 | Stable-Baselines3 | Raffin et al., 2021 | [github.com/DLR-RM/stable-baselines3](https://github.com/DLR-RM/stable-baselines3) | Reliable implementations and the `VecNormalize` wrapper |
-| Algorithm atlas and debugging (this guide, Chapters 21–22) | divine-benevolence, 2026 | [21_algorithm_atlas](21_algorithm_atlas.md) | The same ideas at reference depth |
+| Algorithm atlas and debugging (this guide, Chapters 21–22) | divine-benevolence, 2026 | [Chapter 21](21_algorithm_atlas.md) | The same ideas at reference depth |

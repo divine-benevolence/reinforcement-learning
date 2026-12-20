@@ -26,7 +26,11 @@ A real robot generates experience in real time, wears out, falls, and needs a hu
 
 **Actions** are rarely torques. The policy outputs **target joint positions**, offsets from a nominal pose scaled by about 0.25 rad. A PD controller running at a much higher rate turns them into torques:
 
-τ = K<sub>p</sub>(*q*<sup>target</sup> − *q*) − K<sub>d</sub> *q̇*.
+<div class="eq" markdown="1">
+<span class="eq-k">The PD controller</span>
+τ = K<sub>p</sub>(*q*<sup>target</sup> − *q*) − K<sub>d</sub> *q̇*
+<span class="eq-w">Torque is a spring pulling the joint towards the policy’s target angle (stiffness K<sub>p</sub>) plus a damper resisting its velocity (K<sub>d</sub>).</span>
+</div>
 
 The policy runs at 50 Hz; the PD loop at 200 Hz – 1 kHz. Position targets give the policy a stable, compliant default (output zero and the robot holds its pose), make exploration safer, and hide the fast actuator dynamics the simulator models least accurately.
 
@@ -162,6 +166,8 @@ Unconstrained, the policy goes almost entirely for the risky, high-paying action
 - **RL on top of imitation**: large behaviour-cloned and vision-language-action policies (Chapter 20) are increasingly fine-tuned with RL — residual policies, or PPO/GRPO on the action tokens — to push success rates from “usually” to “nearly always”.
 
 <div class="callout ml"><span class="ct">ML brain</span>Domain randomisation is data augmentation for dynamics: instead of random crops and colour jitter on images, you jitter friction, mass and latency, so the policy learns invariance to them. Teacher–student is knowledge distillation where the teacher has extra input features rather than extra parameters, and DAgger plays the role of distilling on the student's own outputs (as on-policy distillation does for LLMs). And deploying the policy is an edge-inference problem: a 3-layer MLP at 50 Hz on an embedded CPU or Jetson, where quantisation and latency budgets matter.</div>
+
+<div class="callout pitfall confuse"><span class="ct">Common confusions</span><ul><li><span class="myth">“Sim-to-real fails because the simulator is inaccurate, so build a perfect simulator.”</span><span class="fix">No simulator is perfect. Domain randomisation trains across a range of physics, so the real robot is just one more sample from the range the policy already handles.</span></li><li><span class="myth">“The policy commands motor torques directly.”</span><span class="fix">Locomotion policies usually output joint-position targets at 50 Hz or so. A PD controller turns them into torques at a much higher rate, which makes learning easier and safer.</span></li><li><span class="myth">“The privileged teacher runs on the robot.”</span><span class="fix">The teacher sees simulator-only information such as friction and terrain heights, so it cannot run on hardware. A student that sees only real sensors learns to imitate it, and only the student is deployed.</span></li><li><span class="myth">“Safety is just a penalty in the reward.”</span><span class="fix">A penalty weight has to be re-tuned for every task. Constrained RL sets a cost budget and learns the weight (a Lagrange multiplier) instead: in this chapter it settled at λ ≈ 1.30, which held the expected cost exactly at the limit of 0.6.</span></li></ul></div>
 
 ## Key Takeaways
 

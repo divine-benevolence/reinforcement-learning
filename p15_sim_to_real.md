@@ -150,4 +150,4 @@ Finally, some exploration must happen in the real world: fine-tuning, or tasks n
 | Curriculum Learning | Bengio, Louradour, Collobert & Weston, 2009 | [doi:10.1145/1553374.1553380](https://doi.org/10.1145/1553374.1553380) | Curricula |
 | Constrained Policy Optimization | Achiam, Held, Tamar & Abbeel, 2017 | [arXiv:1705.10528](https://arxiv.org/abs/1705.10528) | Constrained RL for safe exploration |
 | A Comprehensive Survey on Safe Reinforcement Learning | García & Fernández, 2015 | [JMLR 16](https://jmlr.org/papers/v16/garcia15a.html) | Safe exploration methods |
-| Robot learning (this guide, Chapter 13) | divine-benevolence, 2026 | [13_robot_learning](13_robot_learning.md) | The same ideas at reference depth |
+| Robot learning (this guide, Chapter 13) | divine-benevolence, 2026 | [Chapter 13](13_robot_learning.md) | The same ideas at reference depth |

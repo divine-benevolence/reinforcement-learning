@@ -120,4 +120,4 @@ This contrast between <dfn id="c-evaluative-feedback">evaluative and instructive
 |---|---|---|---|
 | Reinforcement Learning: An Introduction, 2nd ed. | Sutton & Barto, 2018 | [incompleteideas.net/book](http://incompleteideas.net/book/the-book-2nd.html) | Ch. 1 and 3.1: agent, environment, reward; evaluative versus instructive feedback (Ch. 2 intro) |
 | Spinning Up in Deep RL: Key Concepts | OpenAI (Achiam), 2018 | [spinningup.openai.com](https://spinningup.openai.com/en/latest/spinningup/rl_intro.html) | Plain-language definitions of the loop |
-| What RL is, and isn’t (this guide, Chapter 1) | divine-benevolence, 2026 | [01_what_rl_is](01_what_rl_is.md) | The same ideas at reference depth |
+| What RL is, and isn’t (this guide, Chapter 1) | divine-benevolence, 2026 | [Chapter 1](01_what_rl_is.md) | The same ideas at reference depth |

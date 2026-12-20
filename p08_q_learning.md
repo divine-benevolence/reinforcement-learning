@@ -17,7 +17,11 @@ Step 7 learned V for a fixed policy. That evaluates; it does not improve. To imp
 
 Take the TD update and write it for Q. After taking action *A*ₜ in *S*ₜ, observing *R*ₜ₊₁ and *S*ₜ₊₁, and choosing the next action *A*ₜ₊₁ with the current ε-greedy policy:
 
+<div class="eq" markdown="1">
+<span class="eq-k">The SARSA update</span>
 Q(*Sₜ*, *Aₜ*) ← Q(*Sₜ*, *Aₜ*) + α [ *R*ₜ₊₁ + γ Q(*S*ₜ₊₁, *A*ₜ₊₁) − Q(*Sₜ*, *Aₜ*) ]
+<span class="eq-w">Target: the reward plus the value of the action you will actually take next.</span>
+</div>
 
 The update uses the quintuple (*S*, *A*, *R*, *S*′, *A*′), which gives the algorithm its name: <dfn id="c-sarsa">SARSA</dfn>. Because it acts ε-greedily with respect to the Q it is learning, evaluation and improvement happen together — <abbr title="generalized policy iteration">GPI</abbr> in its most compact form. Its target uses the action the agent will *actually* take next, random exploratory moves included.
 
@@ -25,9 +29,13 @@ The update uses the quintuple (*S*, *A*, *R*, *S*′, *A*′), which gives the a
 
 Change one term. Instead of the next action actually taken, use the best next action:
 
+<div class="eq" markdown="1">
+<span class="eq-k">The Q-learning update</span>
 Q(*Sₜ*, *Aₜ*) ← Q(*Sₜ*, *Aₜ*) + α [ *R*ₜ₊₁ + γ maxₐ Q(*S*ₜ₊₁, *a*) − Q(*Sₜ*, *Aₜ*) ]
+<span class="eq-w">Target: the reward plus the value of the best next action — whatever you actually do next.</span>
+</div>
 
-This is <dfn id="c-q-learning">Q-learning</dfn> (Watkins, 1989), and it is the sample-based version of the Bellman optimality equation from Step 5. Whatever the agent actually does next — explore, blunder — the target assumes optimal play from *S*ₜ₊₁ on. Under mild conditions (every state–action pair keeps being tried, step sizes shrink appropriately) Q converges to Q*.
+This is <dfn id="c-q-learning">Q-learning</dfn> (Watkins, 1989), and it is the sample-based version of the Bellman optimality equation from Step 5. Whatever the agent actually does next — explore, blunder — the target assumes optimal play from *S*ₜ₊₁ on. Under mild conditions (every state–action pair keeps being tried, step sizes shrink appropriately) Q converges to Q\*.
 
 In both algorithms Q is stored as a lookup table with one entry per state–action pair — a <dfn id="c-q-table">Q-table</dfn>. Methods that store values in tables like this are called *tabular*; they work whenever the states can be listed. The figure below steps through Q-learning on a six-square corridor one update at a time, so you can watch the +1 at the goal leak backwards through the table.
 
@@ -118,7 +126,7 @@ There is a catch in Q-learning’s target. Early on, every Q estimate is noisy. 
 ## Key Takeaways
 
 - SARSA target: r + γQ(s′, a′) with the next action actually taken. Q-learning target: r + γ maxₐ Q(s′, a).
-- Q-learning is the sample-based Bellman optimality update; it converges to Q* in the tabular case.
+- Q-learning is the sample-based Bellman optimality update; it converges to Q\* in the tabular case.
 - On-policy (SARSA) learns the value of the behaviour it follows; off-policy (Q-learning) learns about another policy from that behaviour's data — the key to replay and reuse.
 - Importance sampling corrects for the mismatch with the ratio π/b — the same ratio that sits at the heart of PPO and LLM RL losses.
 - Maximising over noisy estimates biases Q upwards; double Q-learning separates selection from evaluation.
@@ -141,4 +149,4 @@ There is a catch in Q-learning’s target. Early on, every Q estimate is noisy. 
 | Q-learning | Watkins & Dayan, 1992 | [doi:10.1007/BF00992698](https://doi.org/10.1007/BF00992698) | Convergence of Q-learning |
 | Double Q-learning | van Hasselt, 2010 | [NeurIPS 2010](https://papers.nips.cc/paper/3964-double-q-learning) | Maximisation bias and its fix |
 | Gymnasium CliffWalking | Farama Foundation, 2024 | [gymnasium.farama.org](https://gymnasium.farama.org/environments/toy_text/cliff_walking/) | The environment used in the code |
-| Q-learning (this guide, Chapter 6) | divine-benevolence, 2026 | [06_q_learning](06_q_learning.md) | The same ideas at reference depth |
+| Q-learning (this guide, Chapter 6) | divine-benevolence, 2026 | [Chapter 6](06_q_learning.md) | The same ideas at reference depth |

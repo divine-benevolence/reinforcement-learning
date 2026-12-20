@@ -31,7 +31,11 @@ You cannot do both on the same pull. That tension is the <dfn id="c-exploration"
 
 **Optimism under uncertainty.** Explore where you are *unsure*, not at random. An arm pulled only twice has a very uncertain estimate; an arm pulled a thousand times does not. The <dfn id="c-ucb">upper confidence bound</dfn> (**UCB**) rule picks the arm with the highest estimate *plus* a bonus that shrinks as the arm is tried:
 
+<div class="eq" markdown="1">
+<span class="eq-k">Upper confidence bound (UCB)</span>
 *a* = argmaxₐ [ Q(*a*) + *c* √( ln *t* / N(*a*) ) ]
+<span class="eq-w">The arm’s average so far, plus a bonus that shrinks as the arm gets tried more often.</span>
+</div>
 
 where N(*a*) is how often *a* has been pulled and *t* is the total number of pulls. Arms are tried until their optimistic upper bound falls below the best arm’s estimate. This idea — add a bonus for uncertainty — shows up again in curiosity-driven exploration below.
 
@@ -136,4 +140,4 @@ In big environments with <span class="term" data-t="sparse-reward">sparse reward
 | A Tutorial on Thompson Sampling | Russo et al., 2018 | [arXiv:1707.02038](https://arxiv.org/abs/1707.02038) | Thompson sampling |
 | A contextual-bandit approach to personalized news article recommendation | Li et al., 2010 | [arXiv:1003.0146](https://arxiv.org/abs/1003.0146) | Contextual bandits in practice (LinUCB) |
 | Exploration by Random Network Distillation | Burda et al., 2018 | [arXiv:1810.12894](https://arxiv.org/abs/1810.12894) | Intrinsic rewards; Montezuma’s Revenge |
-| Bandits and exploration (this guide, Chapter 4) | divine-benevolence, 2026 | [04_bandits_and_exploration](04_bandits_and_exploration.md) | The same ideas at reference depth |
+| Bandits and exploration (this guide, Chapter 4) | divine-benevolence, 2026 | [Chapter 4](04_bandits_and_exploration.md) | The same ideas at reference depth |

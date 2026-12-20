@@ -17,9 +17,12 @@ Step 4 defined <span class="term" data-t="state-value">V</span> and <span class=
 
 Start from the return’s recursion (Step 3): *G*ₜ = *R*ₜ₊₁ + γ*G*ₜ₊₁. Take expectations under policy π, starting from state *s*:
 
-V^π(*s*) = Σₐ π(*a* ∣ *s*) Σ_{*s*′, *r*} p(*s*′, *r* ∣ *s*, *a*) [ *r* + γ V^π(*s*′) ]
+<div class="eq" markdown="1">
+<span class="eq-k">The Bellman expectation equation</span>
+V<sup>π</sup>(*s*) = Σₐ π(*a* ∣ *s*) Σ<sub>*s*′, *r*</sub> p(*s*′, *r* ∣ *s*, *a*) [ *r* + γ V<sup>π</sup>(*s*′) ]
+</div>
 
-Read it right to left. For each place *s*′ you might land, the value of being there is the reward on the way plus the discounted value of *s*′. Average over where the <span class="term" data-t="transition">transition</span> might send you, then over which action the policy picks. That self-consistency condition is the <dfn id="c-bellman-equation">Bellman equation</dfn> (for V^π; there is a matching one for Q^π). It is not an algorithm yet — it is a statement every true value function must satisfy, a system of one equation per state.
+Read it right to left. For each place *s*′ you might land, the value of being there is the reward on the way plus the discounted value of *s*′. Average over where the <span class="term" data-t="transition">transition</span> might send you, then over which action the policy picks. That self-consistency condition is the <dfn id="c-bellman-equation">Bellman equation</dfn> (for V<sup>π</sup>; there is a matching one for Q<sup>π</sup>). It is not an algorithm yet — it is a statement every true value function must satisfy, a system of one equation per state.
 
 Its power is **locality**: the value of a state depends only on the values of its immediate successors. Value can therefore be computed by passing information backwards, one step at a time, from rewards to the states that lead to them. The operation “compute a state’s value from its successors’ values” is called a <dfn id="c-backup">backup</dfn> — value is *backed up* from the future into the present. Diagrams of which successors feed a backup are called backup diagrams.
 
@@ -29,10 +32,12 @@ Its power is **locality**: the value of a state depends only on the values of it
 
 For the <span class="term" data-t="optimal-policy">optimal policy</span> the average over actions becomes a max — the best policy takes the best action:
 
-V*(*s*) = maxₐ Σ_{*s*′, *r*} p(*s*′, *r* ∣ *s*, *a*) [ *r* + γ V*(*s*′) ]  
-Q*(*s*, *a*) = Σ_{*s*′, *r*} p(*s*′, *r* ∣ *s*, *a*) [ *r* + γ maxₐ′ Q*(*s*′, *a*′) ]
+<div class="eq" markdown="1">
+<span class="eq-k">For the optimal policy: a max instead of an average</span>
+V\*(*s*) = maxₐ Σ<sub>*s*′, *r*</sub> p(*s*′, *r* ∣ *s*, *a*) [ *r* + γ V\*(*s*′) ]<br>Q\*(*s*, *a*) = Σ<sub>*s*′, *r*</sub> p(*s*′, *r* ∣ *s*, *a*) [ *r* + γ maxₐ′ Q\*(*s*′, *a*′) ]
+</div>
 
-This is the <dfn id="c-bellman-optimality">Bellman optimality equation</dfn>. Its solution is unique, and acting greedily with respect to it is optimal. Remember the Q* version: Q-learning (Step 8) and DQN (Step 10) are nothing but ways of solving it from samples.
+This is the <dfn id="c-bellman-optimality">Bellman optimality equation</dfn>. Its solution is unique, and acting greedily with respect to it is optimal. Remember the Q\* version: Q-learning (Step 8) and DQN (Step 10) are nothing but ways of solving it from samples.
 
 ## When you know the rules
 
@@ -40,11 +45,11 @@ All of these equations contain p(*s*′, *r* ∣ *s*, *a*). If the agent knows t
 
 Given a model, the Bellman equations can be solved without ever acting. The family of methods that does this — breaking the problem into overlapping one-step subproblems and reusing their solutions — is <dfn id="c-dynamic-programming">dynamic programming</dfn> (DP), from Richard Bellman’s work in the 1950s. Three algorithms are worth knowing.
 
-**Evaluating a policy.** To compute V^π for a given π, start with V = 0 everywhere and repeatedly apply the Bellman equation as an update — replace each V(*s*) with the right-hand side, using the current estimates of its successors. Each sweep makes the estimate more accurate; it converges to V^π. This is <dfn id="c-policy-evaluation">policy evaluation</dfn>.
+**Evaluating a policy.** To compute V<sup>π</sup> for a given π, start with V = 0 everywhere and repeatedly apply the Bellman equation as an update — replace each V(*s*) with the right-hand side, using the current estimates of its successors. Each sweep makes the estimate more accurate; it converges to V<sup>π</sup>. This is <dfn id="c-policy-evaluation">policy evaluation</dfn>.
 
-**Improving a policy.** Once you know V^π, act greedily with respect to it: in each state pick the action that maximises *r* + γV^π(*s*′). The new policy is guaranteed to be at least as good (the *policy improvement theorem*). Evaluate the new policy, improve again, and repeat until nothing changes: that is <dfn id="c-policy-iteration">policy iteration</dfn>, and it reaches the optimal policy in a finite number of rounds.
+**Improving a policy.** Once you know V<sup>π</sup>, act greedily with respect to it: in each state pick the action that maximises *r* + γV<sup>π</sup>(*s*′). The new policy is guaranteed to be at least as good (the *policy improvement theorem*). Evaluate the new policy, improve again, and repeat until nothing changes: that is <dfn id="c-policy-iteration">policy iteration</dfn>, and it reaches the optimal policy in a finite number of rounds.
 
-**Skipping ahead.** Full evaluation is wasteful when the policy is about to change. <dfn id="c-value-iteration">Value iteration</dfn> applies the Bellman *optimality* equation directly as an update — V(*s*) ← maxₐ Σ p [ *r* + γV(*s*′) ] — one sweep at a time. It folds evaluation and improvement into a single step, and converges to V*.
+**Skipping ahead.** Full evaluation is wasteful when the policy is about to change. <dfn id="c-value-iteration">Value iteration</dfn> applies the Bellman *optimality* equation directly as an update — V(*s*) ← maxₐ Σ p [ *r* + γV(*s*′) ] — one sweep at a time. It folds evaluation and improvement into a single step, and converges to V\*.
 
 <div class="lab" data-lab="valueiter" id="lab-valueiter"></div>
 
@@ -120,7 +125,7 @@ Using a model to compute a good policy without acting in the real environment is
 <li>The <b>Bellman equation</b>: a state’s value = expected next reward + γ × expected value of the next state. Computing that is a <b>backup</b>.</li>
 <li>The <b>Bellman optimality equation</b> replaces the policy average with a max; its solution is V* / Q*.</li>
 <li>With a <b>model</b> (the transition probabilities), <b>dynamic programming</b> solves these equations by sweeping over states.</li>
-<li><b>Policy evaluation</b> computes V^π; <b>policy iteration</b> alternates evaluation and greedy improvement; <b>value iteration</b> applies the optimality update directly.</li>
+<li><b>Policy evaluation</b> computes V<sup>π</sup>; <b>policy iteration</b> alternates evaluation and greedy improvement; <b>value iteration</b> applies the optimality update directly.</li>
 <li><b>GPI</b> — evaluate, improve, repeat — is the shape of almost every RL algorithm. Using a model to compute a policy is <b>planning</b>.</li>
 </ol></div>
 
@@ -130,10 +135,10 @@ Using a model to compute a good policy without acting in the real environment is
 
 ## Key Takeaways
 
-- Bellman equation: V^π(s) = Σₐ π(a∣s) Σ p(s′, r∣s, a)[r + γV^π(s′)] — values are consistent with their one-step successors.
-- The optimality version takes a max over actions; its solution Q* gives the optimal policy by acting greedily.
+- Bellman equation: V<sup>π</sup>(s) = Σₐ π(a∣s) Σ p(s′, r∣s, a)[r + γV<sup>π</sup>(s′)] — values are consistent with their one-step successors.
+- The optimality version takes a max over actions; its solution Q\* gives the optimal policy by acting greedily.
 - A model is p(s′, r ∣ s, a). With one, dynamic programming solves the Bellman equations exactly by repeated sweeps (backups).
-- Policy evaluation → V^π; policy iteration = evaluate + improve until stable; value iteration = apply the optimality update directly.
+- Policy evaluation → V<sup>π</sup>; policy iteration = evaluate + improve until stable; value iteration = apply the optimality update directly.
 - Generalized policy iteration — evaluate, improve, repeat — is the template for almost all of RL.
 - Planning needs a model and tractable state spaces; most real problems have neither, which is why the agent must learn from experience.
 
@@ -153,4 +158,4 @@ Using a model to compute a good policy without acting in the real environment is
 | Reinforcement Learning: An Introduction, 2nd ed. | Sutton & Barto, 2018 | [incompleteideas.net/book](http://incompleteideas.net/book/the-book-2nd.html) | Ch. 3.5–3.6 and Ch. 4: Bellman equations, DP, policy and value iteration, GPI |
 | Dynamic Programming | Bellman, 1957 | [Princeton University Press](https://press.princeton.edu/books/paperback/9780691146683/dynamic-programming) | The principle of optimality |
 | Gymnasium FrozenLake | Farama Foundation, 2024 | [gymnasium.farama.org](https://gymnasium.farama.org/environments/toy_text/frozen_lake/) | The environment and its transition model <code>P</code> |
-| Dynamic programming (this guide, Chapter 3) | divine-benevolence, 2026 | [03_dynamic_programming](03_dynamic_programming.md) | The same algorithms at reference depth |
+| Dynamic programming (this guide, Chapter 3) | divine-benevolence, 2026 | [Chapter 3](03_dynamic_programming.md) | The same algorithms at reference depth |

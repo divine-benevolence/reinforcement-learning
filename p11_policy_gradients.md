@@ -29,13 +29,20 @@ We want ∇<sub>θ</sub> 𝔼<sub>τ∼π<sub>θ</sub></sub>[*G*(τ)]. The diffi
 
 The way through is the <dfn id="c-log-derivative-trick">log-derivative trick</dfn> (also called the score-function or likelihood-ratio estimator). For any distribution *p*<sub>θ</sub>:
 
+<div class="eq" markdown="1">
+<span class="eq-k">The log-derivative trick</span>
 ∇<sub>θ</sub> 𝔼<sub>x∼p<sub>θ</sub></sub>[ f(x) ] = Σₓ f(x) ∇<sub>θ</sub>p<sub>θ</sub>(x) = Σₓ f(x) p<sub>θ</sub>(x) ∇<sub>θ</sub> log p<sub>θ</sub>(x) = 𝔼<sub>x∼p<sub>θ</sub></sub>[ f(x) ∇<sub>θ</sub> log p<sub>θ</sub>(x) ]
+</div>
 
 using ∇p = p ∇log p. The gradient of an expectation becomes an expectation of something we can compute — so we can estimate it by sampling. *f* never needs to be differentiated: it can be a black box.
 
 Apply it to trajectories. The log-probability of a trajectory is Σₜ log π(*a*ₜ ∣ *s*ₜ; θ) plus the log-probabilities of the environment’s transitions — and those don’t depend on θ, so their gradient is zero. The model of the environment drops out entirely:
 
+<div class="eq" markdown="1">
+<span class="eq-k">The policy gradient (REINFORCE)</span>
 ∇<sub>θ</sub> J(θ) = 𝔼[ Σₜ *G*ₜ ∇<sub>θ</sub> log π(*a*ₜ ∣ *s*ₜ; θ) ]
+<span class="eq-w">Raise the log-probability of each action taken, in proportion to the return that followed it.</span>
+</div>
 
 where *G*ₜ is the <span class="term" data-t="return">return</span> from time *t* onwards. (An action cannot affect rewards that came before it, so only the reward-to-go multiplies it.)
 
@@ -160,4 +167,4 @@ opt.zero_grad(); loss.backward(); opt.step()
 | Spinning Up in Deep RL: Intro to Policy Optimization | Achiam / OpenAI, 2018 | [spinningup.openai.com](https://spinningup.openai.com/en/latest/spinningup/rl_intro3.html) | The derivation via the log-derivative trick; reward-to-go |
 | Asynchronous Methods for Deep RL (A3C) | Mnih et al., 2016 | [arXiv:1602.01783](https://arxiv.org/abs/1602.01783) | The entropy bonus in deep policy gradients |
 | Gymnasium CartPole | Farama Foundation, 2024 | [gymnasium.farama.org](https://gymnasium.farama.org/environments/classic_control/cart_pole/) | The environment used in the code |
-| Policy gradients (this guide, Chapter 8) | divine-benevolence, 2026 | [08_policy_gradients](08_policy_gradients.md) | The same ideas at reference depth |
+| Policy gradients (this guide, Chapter 8) | divine-benevolence, 2026 | [Chapter 8](08_policy_gradients.md) | The same ideas at reference depth |

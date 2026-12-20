@@ -31,7 +31,10 @@ Many tasks have a natural end: the game is won or lost, the robot falls, the ★
 
 Write down everything that happened in an episode, in order, and you have a <dfn id="c-trajectory">trajectory</dfn>, written τ (tau):
 
-τ = (*S*₀, *A*₀, *R*₁, *S*₁, *A*₁, *R*₂, *S*₂, …, *S*_T)
+<div class="eq" markdown="1">
+<span class="eq-k">A trajectory</span>
+τ = (*S*₀, *A*₀, *R*₁, *S*₁, *A*₁, *R*₂, *S*₂, …, *S*<sub>T</sub>)
+</div>
 
 <figure class="plate"><div class="fig" data-fig="traj"><noscript>A row of tiles: state, action, reward, state, action, reward, ending in a terminal state.</noscript></div><figcaption><b>A trajectory, unrolled in time.</b> Every RL algorithm consumes data in this shape — whole trajectories, or pieces of them. Click a tile.</figcaption></figure>
 
@@ -139,4 +142,4 @@ The random agent keeps the pole up for a handful of steps. A trained one keeps i
 | Gymnasium documentation | Farama Foundation, 2024 | [gymnasium.farama.org](https://gymnasium.farama.org/) | The reset/step API, terminated vs truncated, CartPole-v1 |
 | Gymnasium: A Standard Interface for RL Environments | Towers et al., 2024 | [arXiv:2407.17032](https://arxiv.org/abs/2407.17032) | Design of the API |
 | Planning and acting in partially observable stochastic domains | Kaelbling, Littman & Cassandra, 1998 | [doi:10.1016/S0004-3702(98)00023-X](https://doi.org/10.1016/S0004-3702(98)00023-X) | POMDPs |
-| MDPs and values (this guide, Chapter 2) | divine-benevolence, 2026 | [02_mdps_and_values](02_mdps_and_values.md) | The same ideas at reference depth |
+| MDPs and values (this guide, Chapter 2) | divine-benevolence, 2026 | [Chapter 2](02_mdps_and_values.md) | The same ideas at reference depth |

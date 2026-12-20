@@ -31,7 +31,11 @@ The value V<sup>π</sup>(*s*) is the expected return from *s*. Monte Carlo estim
 
 TD(0) updates after a single step, towards a target that uses the current estimate of the next state:
 
-V(*S*<sub>t</sub>) ← V(*S*<sub>t</sub>) + α [ *R*<sub>t+1</sub> + γV(*S*<sub>t+1</sub>) − V(*S*<sub>t</sub>) ].
+<div class="eq" markdown="1">
+<span class="eq-k">The TD(0) update</span>
+V(*S*<sub>t</sub>) ← V(*S*<sub>t</sub>) + α [ *R*<sub>t+1</sub> + γV(*S*<sub>t+1</sub>) − V(*S*<sub>t</sub>) ]
+<span class="eq-w">Move the estimate for the state you just left a fraction α of the way towards what you saw one step later: the reward, plus the discounted estimate of the state you reached.</span>
+</div>
 
 The bracketed quantity is the **TD error** δ<sub>t</sub>. The target *R*<sub>t+1</sub> + γV(*S*<sub>t+1</sub>) is a sample of the Bellman expectation backup — DP’s update with the expectation over next states replaced by one sample. TD learns online, from incomplete episodes and in continuing tasks. Its target is biased (V(*S*<sub>t+1</sub>) is only an estimate), but it contains just one random reward and one random transition, so its variance is far lower than G<sub>t</sub>.
 
@@ -39,7 +43,11 @@ The bracketed quantity is the **TD error** δ<sub>t</sub>. The target *R*<sub>t+
 
 A useful identity links the two. If V is held fixed during an episode, the MC error is the discounted sum of TD errors:
 
-G<sub>t</sub> − V(*S*<sub>t</sub>) = Σ<sub>k=t</sub><sup>T−1</sup> γ<sup>k−t</sup> δ<sub>k</sub>.
+<div class="eq" markdown="1">
+<span class="eq-k">Monte Carlo error as a sum of TD errors</span>
+G<sub>t</sub> − V(*S*<sub>t</sub>) = Σ<sub>k=t</sub><sup>T−1</sup> γ<sup>k−t</sup> δ<sub>k</sub>
+<span class="eq-w">The whole-episode surprise is the one-step surprises added up, each discounted by how far ahead it happened.</span>
+</div>
 
 ## What batch MC and batch TD converge to
 
@@ -82,7 +90,11 @@ Both agree that V(B) = 0.75. For A they disagree. Monte Carlo saw A once, follow
 
 Between one step (TD) and the whole episode (MC) lie **n-step returns**:
 
-G<sub>t:t+n</sub> = *R*<sub>t+1</sub> + γ*R*<sub>t+2</sub> + … + γ<sup>n−1</sup>*R*<sub>t+n</sub> + γ<sup>n</sup>V(*S*<sub>t+n</sub>).
+<div class="eq" markdown="1">
+<span class="eq-k">The n-step return</span>
+G<sub>t:t+n</sub> = *R*<sub>t+1</sub> + γ*R*<sub>t+2</sub> + … + γ<sup>n−1</sup>*R*<sub>t+n</sub> + γ<sup>n</sup>V(*S*<sub>t+n</sub>)
+<span class="eq-w">Use n real rewards, then plug in the estimate for wherever you are after n steps. n = 1 is TD; n long enough to reach the end of the episode is Monte Carlo.</span>
+</div>
 
 Larger n means less bias from the bootstrap and more variance from the extra random rewards. Intermediate values usually work best. Here is the 19-state random walk (rewards −1 and +1 at the two ends), with the best step size for each n:
 
@@ -134,13 +146,21 @@ The error is lowest at a small intermediate n, and n = 512 — effectively Monte
 
 Rather than pick one n, average all of them with geometrically decaying weights. The **λ-return** is
 
-G<sub>t</sub><sup>λ</sup> = (1 − λ) Σ<sub>n≥1</sub> λ<sup>n−1</sup> G<sub>t:t+n</sub>,
+<div class="eq" markdown="1">
+<span class="eq-k">The λ-return</span>
+G<sub>t</sub><sup>λ</sup> = (1 − λ) Σ<sub>n≥1</sub> λ<sup>n−1</sup> G<sub>t:t+n</sub>
+<span class="eq-w">Average every n-step return: the 1-step return gets weight (1 − λ), the 2-step return (1 − λ)λ, and so on. λ slides the mix from pure TD (λ = 0) to pure Monte Carlo (λ = 1).</span>
+</div>
 
 so λ = 0 gives the TD(0) target and λ = 1 gives the Monte Carlo return. Updating towards G<sub>t</sub><sup>λ</sup> is the **forward view** of TD(λ). It needs future rewards, so it isn’t online.
 
 The **backward view** gets the same result online. Keep an **eligibility trace** *e*(*s*) per state that records how recently and how often *s* was visited:
 
-*e*(*s*) ← γλ *e*(*s*) + 𝟙[*s* = *S*<sub>t</sub>],  V(*s*) ← V(*s*) + α δ<sub>t</sub> *e*(*s*) for every *s*.
+<div class="eq" markdown="1">
+<span class="eq-k">Eligibility traces — the backward view</span>
+*e*(*s*) ← γλ *e*(*s*) + 𝟙[*s* = *S*<sub>t</sub>],  V(*s*) ← V(*s*) + α δ<sub>t</sub> *e*(*s*) for every *s*
+<span class="eq-w">Every state keeps a fading memory of how recently and how often it was visited. Each new TD error is shared out to all states in proportion to that memory.</span>
+</div>
 
 Each TD error is broadcast backwards to recently visited states in proportion to their trace. For offline updates the two views are exactly equivalent. True online TD(λ) and *dutch traces* make them exactly equivalent online too. With function approximation the trace becomes a vector over parameters: **e** ← γλ**e** + ∇V(*S*<sub>t</sub>).
 
@@ -148,11 +168,17 @@ Each TD error is broadcast backwards to recently visited states in proportion to
 
 Modern policy-gradient methods use the same construction for **advantages**. **Generalised advantage estimation** (Schulman et al. 2016) defines
 
-Â<sub>t</sub> = Σ<sub>k≥0</sub> (γλ)<sup>k</sup> δ<sub>t+k</sub>,  δ<sub>t</sub> = *r*<sub>t</sub> + γV(*s*<sub>t+1</sub>) − V(*s*<sub>t</sub>),
+<div class="eq" markdown="1">
+<span class="eq-k">Generalised advantage estimation</span>
+Â<sub>t</sub> = Σ<sub>k≥0</sub> (γλ)<sup>k</sup> δ<sub>t+k</sub>,  δ<sub>t</sub> = *r*<sub>t</sub> + γV(*s*<sub>t+1</sub>) − V(*s*<sub>t</sub>)
+<span class="eq-w">Add up the future TD errors, shrinking each by γλ per step. The result is the λ-return minus the current value: how much better things went than the critic expected.</span>
+</div>
 
 which is the λ-return minus V(*s*<sub>t</sub>), computed backwards over a rollout in one pass. λ ≈ 0.95 is the default in PPO. The bias–variance dial you just met on the random walk is the same dial PPO practitioners turn (Chapter 9).
 
 <div class="callout ml"><span class="ct">ML brain</span>TD learning is regression with a <i>moving</i> label: the target r + γV(s′) is produced by the model being trained. That is why DQN freezes a target network, and why TD with neural networks can diverge (Chapter 7). Batch TD finding the certainty-equivalence solution is like fitting a structured model instead of memorising outcomes: it shares statistical strength across episodes that pass through the same states.</div>
+
+<div class="callout pitfall confuse"><span class="ct">Common confusions</span><ul><li><span class="myth">“TD is an approximation of Monte Carlo, so MC is always more accurate.”</span><span class="fix">MC is unbiased but noisy; TD is biased (it trusts its own estimate of the next state) but far less noisy, and it usually learns faster. On the A/B example, batch MC says V(A) = 0, which fits the one episode it saw; TD says 0.75, which is the answer that generalises.</span></li><li><span class="myth">“Bootstrapping means resampling the data.”</span><span class="fix">Not in RL. Here, bootstrapping means updating an estimate towards <i>another estimate</i> — the target <i>r</i> + γV(<i>s</i>′) contains V itself. It is unrelated to the statistician’s bootstrap.</span></li><li><span class="myth">“One step (or full returns) is always best.”</span><span class="fix">On the 19-state random walk the lowest error came from intermediate lookahead: n = 2 reached 0.172, against 0.217 for n = 1 and 0.425 for n = 512. That is why GAE and λ-returns mix many step lengths.</span></li><li><span class="myth">“λ and γ are the same kind of thing.”</span><span class="fix">γ is part of the <i>problem</i>: how much future rewards are worth. λ is part of the <i>algorithm</i>: how far to trust real rewards before switching to the estimate. Changing λ trades bias for variance; changing γ changes what is optimal.</span></li></ul></div>
 
 ## Key Takeaways
 

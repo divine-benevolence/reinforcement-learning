@@ -27,7 +27,11 @@ A robot arm’s action might be seven joint torques; a quadruped’s, twelve tar
 
 A diagonal Gaussian policy outputs a mean μ<sub>θ</sub>(*s*) and a log standard deviation per dimension. PPO implementations usually make log σ a free parameter that doesn’t depend on the state, and clip sampled actions to the bounds. SAC instead samples *u* ∼ 𝒩(μ, σ) and **squashes** it with *a* = tanh(*u*) so actions are always in range. Squashing changes the density, and the log-probability needs the change-of-variables correction:
 
-log π(*a* ∣ *s*) = log 𝒩(*u*; μ, σ) − Σ<sub>i</sub> log(1 − tanh²(*u*<sub>i</sub>)).
+<div class="eq" markdown="1">
+<span class="eq-k">The tanh change of variables</span>
+log π(*a* ∣ *s*) = log 𝒩(*u*; μ, σ) − Σ<sub>i</sub> log(1 − tanh²(*u*<sub>i</sub>))
+<span class="eq-w">Sample <i>u</i> from the Gaussian and squash it with <i>a</i> = tanh(<i>u</i>). Squashing piles probability up near ±1, so the log-density of <i>a</i> is the Gaussian’s log-density minus the log of how much tanh compresses space at <i>u</i>.</span>
+</div>
 
 Forgetting the correction is a classic bug. The entropy term in SAC then rewards the wrong thing: it pushes actions to the bounds, where the uncorrected density looks small. A quick check that the formula is right:
 
@@ -67,7 +71,11 @@ The corrected density matches the samples everywhere. The uncorrected one is fin
 
 For a deterministic actor *a* = μ<sub>θ</sub>(*s*), Silver et al. (2014) showed
 
-∇<sub>θ</sub>J = 𝔼<sub>s∼𝒟</sub>[ ∇<sub>a</sub>Q(*s*, *a*)&#124;<sub>a=μ<sub>θ</sub>(s)</sub> ∇<sub>θ</sub>μ<sub>θ</sub>(*s*) ],
+<div class="eq" markdown="1">
+<span class="eq-k">The deterministic policy gradient</span>
+∇<sub>θ</sub>J = 𝔼<sub>s∼𝒟</sub>[ ∇<sub>a</sub>Q(*s*, *a*)&#124;<sub>a=μ<sub>θ</sub>(s)</sub> ∇<sub>θ</sub>μ<sub>θ</sub>(*s*) ]
+<span class="eq-w">Ask the critic which way to nudge the action to raise Q, then change θ so that the actor produces that nudge — the chain rule through the critic.</span>
+</div>
 
 the chain rule through the critic. Move the action in the direction that increases Q, and move θ to produce that action. No integral over actions is needed, so it is off-policy and has low variance. **DDPG** (Lillicrap et al. 2016) is DQN’s recipe applied to it: a replay buffer, target networks for both actor and critic updated by **Polyak averaging** (θ⁻ ← τθ + (1 − τ)θ⁻, τ = 0.005), and exploration by adding noise to the actor’s output (Ornstein–Uhlenbeck in the paper; plain Gaussian works as well).
 
@@ -125,11 +133,19 @@ The ablations show clipped double-Q matters most. TD3 is simple, deterministic a
 
 **Maximum-entropy RL** changes the objective to reward randomness as well as return:
 
-J(π) = 𝔼[ Σ<sub>t</sub> γ<sup>t</sup> ( *r*<sub>t</sub> + α H(π(· ∣ *s*<sub>t</sub>)) ) ].
+<div class="eq" markdown="1">
+<span class="eq-k">The maximum-entropy objective</span>
+J(π) = 𝔼[ Σ<sub>t</sub> γ<sup>t</sup> ( *r*<sub>t</sub> + α H(π(· ∣ *s*<sub>t</sub>)) ) ]
+<span class="eq-w">Collect reward, and also get paid α for every nat of randomness the policy keeps in each state it visits.</span>
+</div>
 
 The optimal policy is as random as possible while still collecting reward. It keeps exploring, it learns *every* good way to solve a task rather than one, and it is more robust to perturbations. The corresponding **soft Bellman backup** is
 
-Q(*s*, *a*) ← *r* + γ 𝔼<sub>a′∼π</sub>[ Q(*s*′, *a*′) − α log π(*a*′ ∣ *s*′) ],
+<div class="eq" markdown="1">
+<span class="eq-k">The soft Bellman backup</span>
+Q(*s*, *a*) ← *r* + γ 𝔼<sub>a′∼π</sub>[ Q(*s*′, *a*′) − α log π(*a*′ ∣ *s*′) ]
+<span class="eq-w">The usual target, except that the next state’s value includes an entropy bonus: −α log π of the action you would take there.</span>
+</div>
 
 and for a fixed Q the best policy is π(*a* ∣ *s*) ∝ exp(Q(*s*, *a*)/α) — the same Boltzmann form as the KL-regularised optimum for LLMs (Chapter 14), with the uniform distribution playing the role of the reference.
 
@@ -249,6 +265,8 @@ The main direction since SAC has been more learning per environment step — a h
 Model-based methods (TD-MPC2, DreamerV3; Chapter 12) are the other route to sample efficiency, and pixel inputs need the augmentation techniques of Chapter 19.
 
 <div class="callout ml"><span class="ct">ML brain</span>The reparameterisation trick is exactly the one from VAEs: sample ε outside the graph, compute a = f_θ(s, ε), and backpropagate through f. Polyak-averaged target networks are EMA weights — the same idea as the EMA teacher in BYOL or the EMA weights used for evaluation in diffusion training. And "the actor exploits the critic" is adversarial optimisation against a learned model, which you know from GANs: an optimiser pointed at a learned evaluator finds its blind spots, so you make the evaluator pessimistic (min of two critics) or smooth (target smoothing).</div>
+
+<div class="callout pitfall confuse"><span class="ct">Common confusions</span><ul><li><span class="myth">“A tanh-squashed Gaussian has the Gaussian’s log-probability.”</span><span class="fix">Squashing changes the density. Without the change-of-variables correction, the log-probability near the action limits is badly wrong — by a factor of 50 at <i>a</i> = 0.99 in this chapter’s check — and SAC’s entropy term breaks.</span></li><li><span class="myth">“DDPG is a policy-gradient method like PPO.”</span><span class="fix">It is closer to Q-learning: an off-policy critic trained from replay, and an actor that follows the critic’s gradient with respect to the action. No likelihood ratios, no on-policy batches.</span></li><li><span class="myth">“Maximum-entropy RL just adds noise to the actions.”</span><span class="fix">The entropy is part of the objective, so the value function itself rewards keeping options open. The temperature α sets the trade-off, and SAC tunes it automatically to hit a target entropy.</span></li><li><span class="myth">“Twin critics are an ensemble for accuracy.”</span><span class="fix">They exist to be pessimistic. Taking the smaller of two estimates cancels the upward bias of the max: in this chapter’s test, overestimation fell from +0.121 to +0.001.</span></li></ul></div>
 
 ## Key Takeaways
 

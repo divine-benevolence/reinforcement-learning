@@ -19,9 +19,13 @@ Methods that learn values or policies directly from experience, never building o
 
 ## Monte Carlo: wait for the outcome
 
-The definition of V^π(*s*) is an expected return. The most direct estimate of an expectation is an average of samples. So: run the policy, and every time you visit state *s*, record the return that actually followed; V(*s*) is the average of those returns. That is <dfn id="c-monte-carlo">Monte Carlo</dfn> (MC) estimation, named after the casino because it relies on random sampling. In incremental form, after each episode, for each visited state:
+The definition of V<sup>π</sup>(*s*) is an expected return. The most direct estimate of an expectation is an average of samples. So: run the policy, and every time you visit state *s*, record the return that actually followed; V(*s*) is the average of those returns. That is <dfn id="c-monte-carlo">Monte Carlo</dfn> (MC) estimation, named after the casino because it relies on random sampling. In incremental form, after each episode, for each visited state:
 
+<div class="eq" markdown="1">
+<span class="eq-k">The Monte Carlo update</span>
 V(*Sₜ*) ← V(*Sₜ*) + α [ *Gₜ* − V(*Sₜ*) ]
+<span class="eq-w">Move the estimate a step α towards the return that actually followed.</span>
+</div>
 
 where α is a step size (a learning rate). MC is simple and **unbiased** — *Gₜ* really is a sample of the quantity we want. But it has two drawbacks: it must wait until the episode ends before learning anything, and *Gₜ* sums many random rewards, so it is **noisy** (high variance).
 
@@ -29,13 +33,20 @@ where α is a step size (a learning rate). MC is simple and **unbiased** — *G�
 
 Here is the idea Sutton called “the one idea central and novel to reinforcement learning”. The Bellman equation (Step 5) says V(*s*) should equal the expected *R*ₜ₊₁ + γV(*S*ₜ₊₁). So after a single step, use the reward you just got plus your *current estimate* of the next state as a target:
 
+<div class="eq" markdown="1">
+<span class="eq-k">The TD(0) update</span>
 V(*Sₜ*) ← V(*Sₜ*) + α [ *R*ₜ₊₁ + γ V(*S*ₜ₊₁) − V(*Sₜ*) ]
+<span class="eq-w">Move the estimate towards one real reward plus the estimate for the next state.</span>
+</div>
 
 That is <dfn id="c-td-learning">temporal-difference learning</dfn> — TD(0) in its simplest form. It learns after every step, needs no model, and works in tasks that never end.
 
 The bracketed quantity has its own name. The <dfn id="c-td-error">TD error</dfn>,
 
-δₜ = *R*ₜ₊₁ + γV(*S*ₜ₊₁) − V(*Sₜ*),
+<div class="eq" markdown="1">
+<span class="eq-k">The TD error</span>
+δₜ = *R*ₜ₊₁ + γV(*S*ₜ₊₁) − V(*Sₜ*)
+</div>
 
 measures surprise: how much better (δ > 0) or worse (δ < 0) things turned out than the agent expected one step ago. Neuroscientists found that dopamine neurons in the brain fire in a pattern that closely matches δ — a striking link between this algorithm and animal learning. The live gridworld on the home page explains every move in terms of exactly this number.
 
@@ -103,7 +114,10 @@ TD alpha=0.1   RMS error after 10 episodes 0.131, after 100 episodes 0.059
 
 MC and TD(0) are two ends of a spectrum. Why trust exactly one real reward before bootstrapping? The <dfn id="c-n-step">n-step return</dfn> uses *n* real rewards, then the estimate:
 
+<div class="eq" markdown="1">
+<span class="eq-k">The n-step return</span>
 *G*ₜ⁽ⁿ⁾ = *R*ₜ₊₁ + γ*R*ₜ₊₂ + … + γⁿ⁻¹*R*ₜ₊ₙ + γⁿ V(*S*ₜ₊ₙ)
+</div>
 
 *n* = 1 is TD(0); *n* = ∞ (to the end of the episode) is Monte Carlo. Intermediate *n* often beats both. DQN’s successor Rainbow uses 3-step returns; A2C commonly uses 5 steps.
 
@@ -150,4 +164,4 @@ Rather than pick one *n*, average them all with geometrically decaying weights: 
 | Reinforcement Learning: An Introduction, 2nd ed. | Sutton & Barto, 2018 | [incompleteideas.net/book](http://incompleteideas.net/book/the-book-2nd.html) | Ch. 5–7 and 12: Monte Carlo, TD(0), Examples 6.1 and 6.2, n-step, TD(λ) |
 | Learning to predict by the methods of temporal differences | Sutton, 1988 | [doi:10.1007/BF00115009](https://doi.org/10.1007/BF00115009) | The original TD paper |
 | A neural substrate of prediction and reward | Schultz, Dayan & Montague, 1997 | [doi:10.1126/science.275.5306.1593](https://doi.org/10.1126/science.275.5306.1593) | Dopamine as a TD error |
-| Monte Carlo and TD (this guide, Chapter 5) | divine-benevolence, 2026 | [05_mc_and_td](05_mc_and_td.md) | The same ideas at reference depth |
+| Monte Carlo and TD (this guide, Chapter 5) | divine-benevolence, 2026 | [Chapter 5](05_mc_and_td.md) | The same ideas at reference depth |

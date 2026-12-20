@@ -219,4 +219,4 @@ Combine those three with <span class="term" data-t="n-step">n-step</span> return
 | Model-Based RL for Atari (SimPLe) | Kaiser et al., 2020 | [arXiv:1903.00374](https://arxiv.org/abs/1903.00374) | The Atari 100k sample-efficiency benchmark |
 | CleanRL | Huang et al., 2022 | [github.com/vwxyzjn/cleanrl](https://github.com/vwxyzjn/cleanrl) | Single-file DQN reference implementation (`dqn_atari.py`) |
 | Gymnasium wrappers | Farama Foundation, 2024 | [gymnasium.farama.org](https://gymnasium.farama.org/api/wrappers/) | `AtariPreprocessing`, `FrameStackObservation` |
-| DQN (this guide, Chapter 7) | divine-benevolence, 2026 | [07_dqn](07_dqn.md) | The same ideas at reference depth |
+| DQN (this guide, Chapter 7) | divine-benevolence, 2026 | [Chapter 7](07_dqn.md) | The same ideas at reference depth |

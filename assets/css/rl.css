@@ -446,6 +446,13 @@ div.highlighter-rouge.is-output pre { color: var(--cd-fg); font-size: .74rem; }
 .callout .ct { display: block; font-family: var(--f-mono); font-size: .64rem; text-transform: uppercase; letter-spacing: .1em; color: var(--cl, var(--acc)); margin-bottom: .3rem; font-weight: 600; }
 .callout.note { --cl: var(--c1); }
 .callout.pitfall { --cl: var(--c5); background: color-mix(in oklab, var(--c5) 5%, var(--surface)); }
+.callout.confuse ul { list-style: none; margin: .5rem 0 0; padding: 0; }
+.callout.confuse li { margin: 0; padding: .6rem 0 .55rem; border-top: 1px dashed var(--rule-2); }
+.callout.confuse li:first-child { border-top: 0; padding-top: .15rem; }
+.callout.confuse .myth { display: block; font-family: var(--f-ui); font-weight: 600; color: var(--ink); margin-bottom: .2rem; }
+.callout.confuse .myth::before { content: "✗ "; color: var(--c5); }
+.callout.confuse .fix { display: block; color: var(--ink-2); }
+.callout.confuse .fix::before { content: "✓ "; color: var(--c3); font-weight: 700; }
 .callout.practice { --cl: var(--c3); }
 .callout.ml { --cl: var(--c6); background: color-mix(in oklab, var(--c6) 6%, var(--surface)); }
 .callout.ml .ct::before { content: "◇ "; }

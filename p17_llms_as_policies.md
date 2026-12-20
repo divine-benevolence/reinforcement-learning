@@ -59,7 +59,10 @@ The second term is the <dfn id="c-kl-penalty">KL penalty</dfn>: the <span class=
 
 This objective has a closed-form optimum:
 
-π*(*y* ∣ *x*) ∝ π<sub>ref</sub>(*y* ∣ *x*) · exp( *r*(*x*, *y*) / β )
+<div class="eq" markdown="1">
+<span class="eq-k">The optimum of the KL-regularised objective</span>
+π\*(*y* ∣ *x*) ∝ π<sub>ref</sub>(*y* ∣ *x*) · exp( *r*(*x*, *y*) / β )
+</div>
 
 The best policy is the reference model, reweighted by exponentiated reward. Small β trusts the reward completely; large β barely moves. The code checks the formula on four possible answers to one prompt by brute-force gradient ascent:
 
@@ -174,4 +177,4 @@ kl_estimate = (logp - logp_ref).sum()                                # sum over 
 | PEFT | Hugging Face, 2024 | [github.com/huggingface/peft](https://github.com/huggingface/peft) | `LoraConfig`, `get_peft_model`, `disable_adapter` |
 | Transformers | Hugging Face, 2024 | [github.com/huggingface/transformers](https://github.com/huggingface/transformers) | Model loading, chat templates, generation |
 | A General Theoretical Paradigm to Understand Learning from Human Preferences | Azar et al., 2023 | [arXiv:2310.12036](https://arxiv.org/abs/2310.12036) | The closed-form KL-regularised optimum (also derived in the DPO paper) |
-| LLM training (this guide, Chapter 14) | divine-benevolence, 2026 | [14_llm_training](14_llm_training.md) | The same ideas at reference depth |
+| LLM training (this guide, Chapter 14) | divine-benevolence, 2026 | [Chapter 14](14_llm_training.md) | The same ideas at reference depth |

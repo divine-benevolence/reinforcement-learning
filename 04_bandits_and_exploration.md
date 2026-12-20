@@ -22,7 +22,11 @@ A **k-armed bandit** is an MDP with one state: pull one of *k* arms, receive a r
 
 The value of an arm is its expected reward, *q*(*a*) = 𝔼[R ∣ A = *a*]. The **sample-average estimate** is Q(*a*) = (sum of rewards from *a*) / N(*a*), maintained incrementally:
 
-Q ← Q + (1/N)(R − Q).
+<div class="eq" markdown="1">
+<span class="eq-k">The incremental sample average</span>
+Q ← Q + (1/N)(R − Q)
+<span class="eq-w">Nudge the estimate towards the newest reward by 1/N of the gap. After N rewards this is exactly their average — without storing any of them.</span>
+</div>
 
 This *estimate ← estimate + step size × (target − estimate)* form recurs throughout RL. With a constant step size α instead of 1/N, Q becomes an exponentially weighted average that tracks **non-stationary** rewards — the usual setting in RL, where the policy (and thus the data) keep changing. Stochastic-approximation theory (Robbins–Monro) gives the convergence conditions: Σαₙ = ∞ and Σαₙ² < ∞, which 1/N satisfies and a constant α does not.
 
@@ -37,7 +41,11 @@ This *estimate ← estimate + step size × (target − estimate)* form recurs th
 
 UCB1 chooses
 
-*a*<sub>t</sub> = argmaxₐ [ Q(*a*) + √( 2 ln *t* / N(*a*) ) ].
+<div class="eq" markdown="1">
+<span class="eq-k">UCB1</span>
+*a*<sub>t</sub> = argmaxₐ [ Q(*a*) + √( 2 ln *t* / N(*a*) ) ]
+<span class="eq-w">Pick the arm with the highest optimistic score: its average so far, plus a bonus that is large for arms tried rarely and grows slowly as time passes.</span>
+</div>
 
 The bonus comes from **Hoeffding’s inequality**: for rewards in [0, 1], the probability that the true mean exceeds the sample mean by more than *u* is at most exp(−2N*u*²). Setting that probability to *t*⁻⁴ and solving gives *u* = √(2 ln *t* / N). So the bonus is the upper end of a confidence interval that holds with ever-higher probability as time goes on. The principle is **optimism in the face of uncertainty**: act as if each arm is as good as it plausibly could be. Either the optimism is justified and you earn reward, or it isn’t and you quickly learn something.
 
@@ -49,7 +57,11 @@ Keep a posterior over each arm’s mean; each round, sample one mean per arm fro
 
 **Regret** after *T* pulls is the expected shortfall against always pulling the best arm:
 
-Regret(*T*) = *T* · *q*(*a*\*) − 𝔼[Σₜ *q*(*A*ₜ)] = Σₐ Δₐ · 𝔼[N<sub>T</sub>(*a*)],  with Δₐ = *q*(*a*\*) − *q*(*a*).
+<div class="eq" markdown="1">
+<span class="eq-k">Regret</span>
+Regret(*T*) = *T* · *q*(*a*\*) − 𝔼[Σₜ *q*(*A*ₜ)] = Σₐ Δₐ · 𝔼[N<sub>T</sub>(*a*)],  with Δₐ = *q*(*a*\*) − *q*(*a*)
+<span class="eq-w">The reward you gave up compared with always pulling the best arm. Equivalently: for each worse arm, how often you pulled it times how much worse it is.</span>
+</div>
 
 Lai and Robbins (1985) proved that any reasonable algorithm must pull each suboptimal arm at least about ln *T* / KL(*a*, *a*\*) times, so regret is at least logarithmic in *T*. UCB1 achieves O(Σₐ ln *T* / Δₐ); Thompson sampling matches the Lai–Robbins constant asymptotically. Fixed-ε greedy wastes a constant fraction of pulls forever: linear regret.
 
@@ -100,7 +112,11 @@ Read the table by how much regret grows per factor of ten in time. ε-greedy gro
 
 Instead of estimating values, learn a **preference** H(*a*) per arm and act with π(*a*) = softmax(H)(*a*). Stochastic gradient ascent on expected reward gives
 
-H(*a*) ← H(*a*) + α (R − R̄) (𝟙[*a* = A] − π(*a*)),
+<div class="eq" markdown="1">
+<span class="eq-k">The gradient-bandit update</span>
+H(*a*) ← H(*a*) + α (R − R̄) (𝟙[*a* = A] − π(*a*))
+<span class="eq-w">If the reward beat the running average, raise the preference for the arm you pulled and lower the others in proportion to their probability. If it fell short, do the opposite.</span>
+</div>
 
 where R̄ is a running average reward. This is REINFORCE (Chapter 8) for a one-step problem. 𝟙[*a* = A] − π(*a*) is the gradient of log π(A) with respect to the logits, and R̄ is a **baseline** that leaves the gradient unbiased but reduces its variance. An LLM fine-tuned with one reward per answer is, mathematically, a gradient bandit over an astronomically large set of arms.
 
@@ -165,6 +181,8 @@ Prediction-error curiosity has a famous failure, the **noisy-TV problem**: a sou
 **Exploration for LLM policies.** A language model explores by sampling. The knobs are temperature, the number of samples per prompt (the group size in GRPO), and the starting policy’s own diversity. Reinforcement learning from verifiable rewards can only reinforce answers the model sometimes produces, so a model that never samples a correct answer to a prompt gets no signal from it. Policy **entropy collapse** — the model becoming too confident too early — is the main exploration failure in LLM RL (Chapter 17).
 
 <div class="callout ml"><span class="ct">ML brain</span>Bayesian optimisation for hyperparameters <i>is</i> a bandit: GP-UCB picks the configuration with the highest upper confidence bound, and Thompson sampling over a GP is a standard acquisition function. Successive halving and Hyperband are best-arm-identification algorithms. If you have tuned learning rates with Optuna, you have run a bandit algorithm.</div>
+
+<div class="callout pitfall confuse"><span class="ct">Common confusions</span><ul><li><span class="myth">“Exploring means acting at random.”</span><span class="fix">Random actions (ε-greedy) are the crudest option: they keep wasting pulls on arms already known to be bad. UCB and Thompson sampling explore where the uncertainty is. In this chapter’s run, regret after 100,000 pulls was 2,462 for ε-greedy, 991 for UCB1 and 165 for Thompson sampling.</span></li><li><span class="myth">“Once an arm looks best, stop exploring.”</span><span class="fix">Early estimates are noise. A purely greedy agent can lock onto a mediocre arm that got lucky in its first few pulls and never learn better, because it never tries the alternatives again.</span></li><li><span class="myth">“Zero regret is the goal.”</span><span class="fix">No algorithm can avoid paying something to learn which arm is best: Lai and Robbins showed regret must grow at least like log <i>T</i>. The aim is regret that grows logarithmically, not linearly.</span></li><li><span class="myth">“Bandits have nothing to do with LLM fine-tuning.”</span><span class="fix">One prompt, one sampled answer, one score: that is a contextual bandit with an astronomically large set of arms. The gradient-bandit update in this chapter is exactly REINFORCE, the core of GRPO and RLOO.</span></li></ul></div>
 
 ## Key Takeaways
 

@@ -18,23 +18,39 @@ related:
 
 Start from the KL-regularised objective of Chapter 14 and its optimum:
 
-π\*(*y* ∣ *x*) = π<sub>ref</sub>(*y* ∣ *x*) exp(*r*(*x*, *y*)/β) / Z(*x*).
+<div class="eq" markdown="1">
+<span class="eq-k">The optimum of the KL-regularised objective</span>
+π\*(*y* ∣ *x*) = π<sub>ref</sub>(*y* ∣ *x*) exp(*r*(*x*, *y*)/β) / Z(*x*)
+<span class="eq-w">The best policy is the reference reweighted by exp(reward/β). Z(<i>x</i>) only rescales so that probabilities sum to one.</span>
+</div>
 
 Take logs and solve for the reward:
 
-*r*(*x*, *y*) = β log [ π\*(*y* ∣ *x*) / π<sub>ref</sub>(*y* ∣ *x*) ] + β log Z(*x*).
+<div class="eq" markdown="1">
+<span class="eq-k">Reward in terms of the optimal policy</span>
+*r*(*x*, *y*) = β log [ π\*(*y* ∣ *x*) / π<sub>ref</sub>(*y* ∣ *x*) ] + β log Z(*x*)
+<span class="eq-w">Turned around: a response’s reward is β times how much more likely the optimal policy makes it than the reference, plus a term that depends only on the prompt.</span>
+</div>
 
 The partition function Z(*x*) is intractable — a sum over all possible responses — but it depends only on the prompt. The Bradley–Terry model (Chapter 15) only uses reward *differences* between two responses to the same prompt, so it cancels:
 
-*r*(*x*, *y*<sub>w</sub>) − *r*(*x*, *y*<sub>l</sub>) = β log [π\*(*y*<sub>w</sub>∣*x*)/π<sub>ref</sub>(*y*<sub>w</sub>∣*x*)] − β log [π\*(*y*<sub>l</sub>∣*x*)/π<sub>ref</sub>(*y*<sub>l</sub>∣*x*)].
+<div class="eq" markdown="1">
+<span class="eq-k">The prompt-only term cancels</span>
+*r*(*x*, *y*<sub>w</sub>) − *r*(*x*, *y*<sub>l</sub>) = β log [π\*(*y*<sub>w</sub>∣*x*)/π<sub>ref</sub>(*y*<sub>w</sub>∣*x*)] − β log [π\*(*y*<sub>l</sub>∣*x*)/π<sub>ref</sub>(*y*<sub>l</sub>∣*x*)]
+<span class="eq-w">Compare two responses to the same prompt and β log Z(<i>x</i>) drops out. Reward differences can be written using policies alone.</span>
+</div>
 
 Now parametrise π\* by the policy π<sub>θ</sub> and maximise the Bradley–Terry likelihood of the observed preferences. That is **direct preference optimisation** (Rafailov et al. 2023):
 
-L<sub>DPO</sub>(θ) = −𝔼<sub>(x, y<sub>w</sub>, y<sub>l</sub>)∼𝒟</sub> [ log σ( β *h*<sub>θ</sub>(*x*, *y*<sub>w</sub>) − β *h*<sub>θ</sub>(*x*, *y*<sub>l</sub>) ) ],  *h*<sub>θ</sub>(*x*, *y*) = log π<sub>θ</sub>(*y*∣*x*) − log π<sub>ref</sub>(*y*∣*x*).
+<div class="eq" markdown="1">
+<span class="eq-k">The DPO loss</span>
+L<sub>DPO</sub>(θ) = −𝔼<sub>(x, y<sub>w</sub>, y<sub>l</sub>)∼𝒟</sub> [ log σ( β *h*<sub>θ</sub>(*x*, *y*<sub>w</sub>) − β *h*<sub>θ</sub>(*x*, *y*<sub>l</sub>) ) ],  *h*<sub>θ</sub>(*x*, *y*) = log π<sub>θ</sub>(*y*∣*x*) − log π<sub>ref</sub>(*y*∣*x*)
+<span class="eq-w">Logistic regression on preferences, where the “score” of a response is β × its log-probability gain over the reference. Raise the chosen response’s gain above the rejected one’s.</span>
+</div>
 
 The argument is exact: under Bradley–Terry, the policy that minimises the DPO loss on infinite data is the RLHF optimum for the same β. Step 18 checked this numerically: DPO trained on preferences alone landed on the closed-form RLHF policy to three decimals.
 
-<figure class="plate"><div class="fig" data-fig="dpo"><noscript>From RLHF to DPO: the reward model and PPO loop are replaced by a single classification loss on preference pairs, with the implicit reward β·log(π/π_ref).</noscript></div><figcaption><b>The reward model disappears into the policy.</b> β log(π<sub>θ</sub>/π<sub>ref</sub>) is DPO’s implicit reward.</figcaption></figure>
+<figure class="plate"><div class="fig" data-fig="dpo"><noscript>From RLHF to DPO: the reward model and PPO loop are replaced by a single classification loss on preference pairs, with the implicit reward β·log(π/π<sub>ref</sub>).</noscript></div><figcaption><b>The reward model disappears into the policy.</b> β log(π<sub>θ</sub>/π<sub>ref</sub>) is DPO’s implicit reward.</figcaption></figure>
 
 Practically, one training step needs the summed log-probabilities of the chosen and rejected responses under the policy and under the frozen reference. That is four forward passes per pair (or two, with the reference log-probs precomputed once), one backward pass, and no generation at all. It is SFT-shaped, which is why DPO spread so fast.
 
@@ -42,7 +58,11 @@ Practically, one training step needs the summed log-probabilities of the chosen 
 
 Writing *m* = β*h*(*y*<sub>w</sub>) − β*h*(*y*<sub>l</sub>) for the implicit-reward margin, the gradient is
 
-∇<sub>θ</sub>L<sub>DPO</sub> = −β 𝔼[ σ(−*m*) ( ∇log π<sub>θ</sub>(*y*<sub>w</sub>∣*x*) − ∇log π<sub>θ</sub>(*y*<sub>l</sub>∣*x*) ) ].
+<div class="eq" markdown="1">
+<span class="eq-k">The DPO gradient</span>
+∇<sub>θ</sub>L<sub>DPO</sub> = −β 𝔼[ σ(−*m*) ( ∇log π<sub>θ</sub>(*y*<sub>w</sub>∣*x*) − ∇log π<sub>θ</sub>(*y*<sub>l</sub>∣*x*) ) ]
+<span class="eq-w">Raise the chosen response’s log-likelihood and lower the rejected one’s, weighted by σ(−<i>m</i>): how wrong the implicit reward currently is about that pair.</span>
+</div>
 
 It raises the chosen response’s log-likelihood, lowers the rejected one’s, and weights each pair by σ(−*m*) — how wrong the implicit reward model currently is about that pair. Pairs the policy already ranks correctly by a wide margin contribute almost nothing. Without that weight, the loss would be “unlikelihood” training on rejected responses, which Rafailov et al. found degenerates.
 
@@ -158,9 +178,11 @@ These keep DPO’s simple loss while restoring the exploration that offline data
 
 <div class="callout ml"><span class="ct">ML brain</span>DPO is a siamese-network pairwise ranking loss (RankNet) whose score function is the log-likelihood ratio of a generative model against a frozen copy — a contrastive objective, like InfoNCE with one negative and a temperature 1/β. Likelihood displacement is the familiar failure of contrastive losses with hard negatives: when positive and negative embeddings nearly coincide, pushing them apart moves both, and the easiest way to widen the gap can be to move everything somewhere else. The usual cure in representation learning — keep an anchoring term on the positives — is exactly RPO/DPOP's NLL term.</div>
 
+<div class="callout pitfall confuse"><span class="ct">Common confusions</span><ul><li><span class="myth">“DPO has no reward model, so it cannot be reward-hacked.”</span><span class="fix">DPO has an <i>implicit</i> reward, β log π/π<sub>ref</sub>, and over-optimises it like any other: longer answers, and probability mass pushed onto responses nobody labelled.</span></li><li><span class="myth">“DPO makes the chosen answer more likely.”</span><span class="fix">DPO widens the <i>margin</i> between chosen and rejected. Both can fall. In this chapter, P(chosen) went 0.167 → 0.221 → 0.103 → 0.017 → 0.000 while the margin kept growing — likelihood displacement.</span></li><li><span class="myth">“DPO is a kind of RL.”</span><span class="fix">It is a supervised loss on a fixed preference dataset, derived from the closed-form optimum of the KL-regularised RL objective. Nothing is sampled during training unless you run an online or iterative variant.</span></li><li><span class="myth">“β in DPO is like a learning rate.”</span><span class="fix">β is the strength of the implied KL to the reference. A smaller β allows larger deviations for the same preference margin. Tune the learning rate separately.</span></li></ul></div>
+
 ## Key Takeaways
 
-- Inverting the KL-regularised optimum gives r = β log(π*/π_ref) + β log Z(x); Z cancels in Bradley–Terry differences, yielding the DPO loss on the policy alone.
+- Inverting the KL-regularised optimum gives r = β log(π\*/π<sub>ref</sub>) + β log Z(x); Z cancels in Bradley–Terry differences, yielding the DPO loss on the policy alone.
 - DPO's minimiser is the RLHF optimum for the same β; one step costs a few forward passes and no generation.
 - The gradient raises the chosen and lowers the rejected log-likelihood, weighted by σ(−margin) — how wrong the implicit reward is on that pair.
 - Variants change the margin loss (IPO, SLiC), the data (KTO's unpaired labels), or drop the reference (ORPO, SimPO); tuning matters more than the choice.
@@ -179,7 +201,7 @@ These keep DPO’s simple loss while restoring the exploration that offline data
 | Source | Author / Org, Year | Link | What this chapter takes from it |
 |---|---|---|---|
 | Direct Preference Optimization: Your Language Model is Secretly a Reward Model | Rafailov et al., 2023 | [arXiv:2305.18290](https://arxiv.org/abs/2305.18290) | DPO derivation and gradient |
-| From r to Q*: Your Language Model is Secretly a Q-Function | Rafailov et al., 2024 | [arXiv:2404.12358](https://arxiv.org/abs/2404.12358) | Token-level interpretation |
+| From r to Q\*: Your Language Model is Secretly a Q-Function | Rafailov et al., 2024 | [arXiv:2404.12358](https://arxiv.org/abs/2404.12358) | Token-level interpretation |
 | A General Theoretical Paradigm to Understand Learning from Human Preferences (IPO) | Azar et al., 2023 | [arXiv:2310.12036](https://arxiv.org/abs/2310.12036) | IPO; DPO overfitting on deterministic preferences |
 | SLiC-HF: Sequence Likelihood Calibration with Human Feedback | Zhao et al., 2023 | [arXiv:2305.10425](https://arxiv.org/abs/2305.10425) | Hinge-loss calibration |
 | KTO: Model Alignment as Prospect Theoretic Optimization | Ethayarajh et al., 2024 | [arXiv:2402.01306](https://arxiv.org/abs/2402.01306) | Unpaired preference data |

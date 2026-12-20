@@ -17,7 +17,10 @@ Step 11 ended with the best <span class="term" data-t="baseline">baseline</span>
 
 <span class="term" data-t="td-learning">TD learning</span> from Step 7 offers both fixes. Learn V(*s*; **w**) with a TD update, and use the <span class="term" data-t="td-error">TD error</span> as the advantage estimate:
 
+<div class="eq" markdown="1">
+<span class="eq-k">The TD error as an advantage estimate</span>
 δₜ = *r*ₜ₊₁ + γV(*s*ₜ₊₁) − V(*s*ₜ)  ≈  A(*s*ₜ, *a*ₜ)
+</div>
 
 If V were exact, the expected value of δₜ given *s*ₜ and *a*ₜ would be exactly the <span class="term" data-t="advantage">advantage</span>. It uses one real reward plus the critic’s guess about the rest: lower variance than *G*ₜ, available after one step.
 
@@ -27,7 +30,10 @@ That gives the <dfn id="c-actor-critic">actor-critic</dfn> architecture. The **a
 
 The total loss for one batch has three terms, and you will see this exact combination in every implementation:
 
+<div class="eq" markdown="1">
+<span class="eq-k">The actor-critic loss</span>
 loss = −𝔼[ Â · log π(*a* ∣ *s*) ] + *c*<sub>v</sub> · 𝔼[ (V(*s*) − V<sup>target</sup>)² ] − *c*<sub>e</sub> · 𝔼[ H(π(· ∣ *s*)) ]
+</div>
 
 the policy-gradient term, the value regression (with *c*<sub>v</sub> ≈ 0.5), and the <span class="term" data-t="entropy-bonus">entropy bonus</span> (with *c*<sub>e</sub> ≈ 0.01).
 
@@ -64,7 +70,10 @@ one observation batch: (8, 4)
 
 Step 7 found that the <span class="term" data-t="td-lambda">λ-return</span> blends one-step TD and Monte Carlo targets. Apply the same idea to advantages. With TD errors δₜ = *r*ₜ₊₁ + γV(*s*ₜ₊₁) − V(*s*ₜ), define
 
+<div class="eq" markdown="1">
+<span class="eq-k">Generalised advantage estimation</span>
 Âₜ = δₜ + (γλ) δₜ₊₁ + (γλ)² δₜ₊₂ + …
+</div>
 
 This is <dfn id="c-gae">generalised advantage estimation (GAE)</dfn> (Schulman et al., 2016). At λ = 0 it is the one-step TD error: low variance, but biased whenever the critic is wrong. At λ = 1 the critic’s guesses cancel in a telescoping sum and it becomes *G*ₜ − V(*s*ₜ), the Monte Carlo advantage: unbiased, high variance. In between, it is a weighted average of all *n*-step advantage estimates. λ = 0.95 with γ = 0.99 is the default in most PPO code — a direct dial on the <span class="term" data-t="bias-variance">bias–variance</span> trade-off.
 
@@ -168,4 +177,4 @@ opt.zero_grad(); loss.backward(); nn.utils.clip_grad_norm_(net.parameters(), 0.5
 | Reinforcement Learning: An Introduction, 2nd ed. | Sutton & Barto, 2018 | [incompleteideas.net/book](http://incompleteideas.net/book/the-book-2nd.html) | Ch. 13.5: actor-critic methods |
 | Gymnasium vector environments | Farama Foundation, 2024 | [gymnasium.farama.org](https://gymnasium.farama.org/api/vector/) | `make_vec`, autoreset |
 | The 37 Implementation Details of PPO | Huang et al., 2022 | [iclr-blog-track.github.io](https://iclr-blog-track.github.io/2022/03/25/ppo-implementation-details/) | GAE with done masks, advantage normalisation, loss coefficients, gradient clipping |
-| Actor-critic (this guide, Chapter 9) | divine-benevolence, 2026 | [09_actor_critic](09_actor_critic.md) | The same ideas at reference depth |
+| Actor-critic (this guide, Chapter 9) | divine-benevolence, 2026 | [Chapter 9](09_actor_critic.md) | The same ideas at reference depth |

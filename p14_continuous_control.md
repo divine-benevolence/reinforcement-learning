@@ -77,7 +77,10 @@ Exploration comes from adding noise to the actor’s output when acting. DDPG wo
 
 The experiment above hinted at a different philosophy. In <dfn id="c-max-entropy-rl">maximum-entropy RL</dfn> the objective itself includes the policy’s entropy at every step:
 
+<div class="eq" markdown="1">
+<span class="eq-k">The maximum-entropy objective</span>
 J(π) = 𝔼[ Σₜ γᵗ ( *r*ₜ + α · H(π(· ∣ *s*ₜ)) ) ]
+</div>
 
 Unlike the small <span class="term" data-t="entropy-bonus">entropy bonus</span> added to a loss for exploration, this changes what “optimal” means: the best policy is the one that gets high reward *while acting as randomly as possible*. It explores broadly, keeps several good options alive instead of committing to one, and tends to be robust to disturbances. The temperature α sets the trade-off.
 
@@ -146,4 +149,4 @@ So which to use? With a fast simulator and thousands of parallel copies, on-poli
 | Learning to Walk via Deep Reinforcement Learning | Haarnoja et al., 2019 | [arXiv:1812.11103](https://arxiv.org/abs/1812.11103) | SAC on a real quadruped |
 | A Walk in the Park: Learning to Walk in 20 Minutes With Model-Free RL | Smith, Kostrikov & Levine, 2022 | [arXiv:2208.07860](https://arxiv.org/abs/2208.07860) | Fast real-world learning with SAC-style methods |
 | Spinning Up in Deep RL | Achiam / OpenAI, 2018 | [spinningup.openai.com](https://spinningup.openai.com/en/latest/algorithms/sac.html) | Clear pseudo-code for DDPG, TD3 and SAC |
-| Continuous control (this guide, Chapter 11) | divine-benevolence, 2026 | [11_continuous_control](11_continuous_control.md) | The same ideas at reference depth |
+| Continuous control (this guide, Chapter 11) | divine-benevolence, 2026 | [Chapter 11](11_continuous_control.md) | The same ideas at reference depth |

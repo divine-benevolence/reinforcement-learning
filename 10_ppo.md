@@ -22,15 +22,27 @@ An on-policy method collects a batch with policy π<sub>old</sub>, takes one gra
 
 The performance difference lemma (Kakade & Langford 2002) writes the return of a new policy π̃ exactly in terms of the old policy’s advantages:
 
-J(π̃) = J(π) + 𝔼<sub>s∼d<sup>π̃</sup>, a∼π̃</sub>[ A<sup>π</sup>(*s*, *a*) ] / (1 − γ).
+<div class="eq" markdown="1">
+<span class="eq-k">The performance difference lemma</span>
+J(π̃) = J(π) + 𝔼<sub>s∼d<sup>π̃</sup>, a∼π̃</sub>[ A<sup>π</sup>(*s*, *a*) ] / (1 − γ)
+<span class="eq-w">A new policy’s return equals the old policy’s return plus the old policy’s advantages, averaged over the states and actions the <i>new</i> policy would produce and scaled by the effective horizon 1/(1 − γ).</span>
+</div>
 
 The expectation is over the *new* policy’s states, which we don’t have. Replacing *d*<sup>π̃</sup> with *d*<sup>π</sup> and reweighting actions by importance sampling gives the **surrogate objective**
 
-L<sub>π</sub>(π̃) = 𝔼<sub>s∼d<sup>π</sup>, a∼π</sub>[ *r*(θ) A<sup>π</sup>(*s*, *a*) ],  *r*(θ) = π<sub>θ</sub>(*a* ∣ *s*) / π<sub>old</sub>(*a* ∣ *s*),
+<div class="eq" markdown="1">
+<span class="eq-k">The surrogate objective</span>
+L<sub>π</sub>(π̃) = 𝔼<sub>s∼d<sup>π</sup>, a∼π</sub>[ *r*(θ) A<sup>π</sup>(*s*, *a*) ],  *r*(θ) = π<sub>θ</sub>(*a* ∣ *s*) / π<sub>old</sub>(*a* ∣ *s*)
+<span class="eq-w">Estimate the same thing using the old policy’s samples. Each sample’s advantage is reweighted by how much more (or less) likely the new policy makes its action.</span>
+</div>
 
 which matches J to first order at θ = θ<sub>old</sub>. Schulman et al. (2015) bounded the error of the approximation:
 
-J(π̃) ≥ J(π) + L<sub>π</sub>(π̃) − *C* · max<sub>s</sub> KL(π(· ∣ *s*) ‖ π̃(· ∣ *s*)),
+<div class="eq" markdown="1">
+<span class="eq-k">The improvement bound</span>
+J(π̃) ≥ J(π) + L<sub>π</sub>(π̃) − *C* · max<sub>s</sub> KL(π(· ∣ *s*) ‖ π̃(· ∣ *s*))
+<span class="eq-w">The new policy’s true return is at least the surrogate’s prediction, minus a penalty that grows with how far the two policies differ in the worst state. Stay close, and improving the surrogate improves the real thing.</span>
+</div>
 
 so maximising the surrogate minus a KL penalty guarantees improvement. The penalty coefficient *C* that the theory demands is far too large in practice, which motivates a constraint instead.
 
@@ -38,7 +50,11 @@ so maximising the surrogate minus a KL penalty guarantees improvement. The penal
 
 **Trust region policy optimisation** maximises the surrogate subject to an average-KL constraint:
 
-max<sub>θ</sub> L(θ)  subject to  𝔼<sub>s</sub>[ KL(π<sub>old</sub>(· ∣ *s*) ‖ π<sub>θ</sub>(· ∣ *s*)) ] ≤ δ,  with δ ≈ 0.01.
+<div class="eq" markdown="1">
+<span class="eq-k">The TRPO constraint</span>
+max<sub>θ</sub> L(θ)  subject to  𝔼<sub>s</sub>[ KL(π<sub>old</sub>(· ∣ *s*) ‖ π<sub>θ</sub>(· ∣ *s*)) ] ≤ δ,  with δ ≈ 0.01
+<span class="eq-w">Improve the surrogate as much as possible, as long as the new policy’s average KL from the old one stays below δ.</span>
+</div>
 
 Linearising L and taking a quadratic approximation of the KL gives the natural gradient direction F⁻¹**g** (Chapter 8). TRPO computes it without ever forming the Fisher matrix F: **conjugate gradient** needs only Fisher-vector products, which cost one extra backward pass each. It then scales the step to the KL boundary and runs a **backtracking line search** until the true KL constraint holds and the surrogate actually improves. TRPO is reliable but complex, hard to combine with shared actor-critic networks, dropout or recurrent policies, and expensive per update.
 
@@ -46,7 +62,11 @@ Linearising L and taking a quadratic approximation of the KL gives the natural g
 
 PPO (Schulman et al. 2017) keeps the first-order optimiser and changes the objective:
 
-L<sup>CLIP</sup>(θ) = 𝔼<sub>t</sub>[ min( *r*<sub>t</sub>(θ) Â<sub>t</sub>, clip(*r*<sub>t</sub>(θ), 1 − ε, 1 + ε) Â<sub>t</sub> ) ],  ε ≈ 0.2.
+<div class="eq" markdown="1">
+<span class="eq-k">PPO’s clipped objective</span>
+L<sup>CLIP</sup>(θ) = 𝔼<sub>t</sub>[ min( *r*<sub>t</sub>(θ) Â<sub>t</sub>, clip(*r*<sub>t</sub>(θ), 1 − ε, 1 + ε) Â<sub>t</sub> ) ],  ε ≈ 0.2
+<span class="eq-w">Take the smaller of two numbers: the plain surrogate, and the surrogate with the probability ratio clipped to [1 − ε, 1 + ε]. Once an action’s probability has moved ε in the direction its advantage favours, it earns nothing more.</span>
+</div>
 
 The min makes the objective a pessimistic bound. For each sample, once the ratio has moved ε in the direction the advantage favours, the objective goes flat and the gradient for that sample is zero. Moves in the *unfavoured* direction are never clipped — if an update accidentally made a good action less likely, the full gradient pushes back.
 
@@ -230,6 +250,8 @@ For Atari, swap in the wrappers and shared Nature CNN from Chapter 7 (with obs /
 In RLHF the “environment” is a prompt, each token is an action, and the reward arrives at the end (Chapter 14). PPO then needs four models in memory — policy, reference, reward model and value model — and a **per-token reward** *r*<sub>t</sub> = −β log(π<sub>θ</sub>(*y*<sub>t</sub>∣·)/π<sub>ref</sub>(*y*<sub>t</sub>∣·)), with the reward-model score added at the last token. GAE runs over tokens with γ = 1. This works (InstructGPT, early ChatGPT), but the value model is expensive and hard to train. That is why most open reasoning-model work moved to critic-free methods such as GRPO and RLOO (Chapter 17), which keep PPO’s clipped ratio and drop its critic.
 
 <div class="callout ml"><span class="ct">ML brain</span>PPO's inner loop is a few epochs of minibatch SGD on a fixed dataset — the part you already know how to tune. The outer loop then regenerates the dataset from the new model. Two consequences: more epochs mean more overfitting to stale data (visible as rising KL and clip fraction, just as rising train/val gap signals overfitting), and the learning rate interacts with the batch size and epochs much as it does in supervised training — except that a bad step changes your future data, so mistakes compound instead of averaging out.</div>
+
+<div class="callout pitfall confuse"><span class="ct">Common confusions</span><ul><li><span class="myth">“The clip limits how far the parameters move.”</span><span class="fix">It limits how much the probability of each <i>sampled action</i> is pushed, and only in the direction that helps the objective. Shared parameters can still move a lot, so ratios routinely leave [1 − ε, 1 + ε]. That is why practitioners also watch approx-KL and stop early.</span></li><li><span class="myth">“Outside the clip range the gradient is always zero.”</span><span class="fix">Only on the side that would profit. With A = −1 and a ratio of 1.5 — an action made more likely that should have been made less likely — the gradient is still −1. The min() keeps the pessimistic branch.</span></li><li><span class="myth">“PPO reuses data, so it is off-policy.”</span><span class="fix">It takes a few epochs on a batch from the current policy, and the ratio corrects the small drift within those epochs. Data from many updates ago is not valid PPO data.</span></li><li><span class="myth">“Approx-KL and clip fraction are just logging.”</span><span class="fix">They are the first health checks. Approx-KL above about 0.05, or a clip fraction above about 0.3, means the updates are too large: lower the learning rate or the number of epochs.</span></li></ul></div>
 
 ## Key Takeaways
 
