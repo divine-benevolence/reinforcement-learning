@@ -1,0 +1,16 @@
+# The Bench. `ch` is the page (without .md) that hosts the lab: a pathway step (pNN_…) or a field-guide chapter.
+- { name: discount,   ch: p03_return,               title: "Discounted return, reward by reward",        desc: "Drag γ and watch far-away rewards fade; see the effective horizon 1/(1 − γ)." }
+- { name: valueiter,  ch: p05_bellman,              title: "Value iteration, sweep by sweep",            desc: "Step the Bellman optimality update across a gridworld; change γ and slip and watch the policy change." }
+- { name: bandit,     ch: p06_exploration,          title: "Ten-armed bandit: ε-greedy, UCB, Thompson",  desc: "Three exploration strategies on the same slot machines: average reward and % optimal over 1,000 pulls." }
+- { name: tdwalk,     ch: p07_mc_and_td,            title: "Random walk: Monte Carlo versus TD",         desc: "The classic five-state walk: RMS error per episode for MC and TD(0) at several step sizes." }
+- { name: gridlearn,  ch: p08_q_learning,           title: "Watch Q-learning learn",                     desc: "A live agent learns a gridworld by trial and error: values spread back from the goal as it explores." }
+- { name: cliff,      ch: 06_q_learning,            title: "Cliff walking: SARSA versus Q-learning",     desc: "The safe path and the optimal path: why on-policy and off-policy learners disagree." }
+- { name: reinforce,  ch: p11_policy_gradients,     title: "REINFORCE, with and without a baseline",     desc: "A softmax policy learns a three-armed task; see how a baseline shrinks gradient variance." }
+- { name: gae,        ch: p12_actor_critic,         title: "GAE calculator",                             desc: "Rewards and critic values in, advantages out: slide λ from TD to Monte Carlo." }
+- { name: ppoclip,    ch: p13_ppo,                  title: "PPO’s clipped objective",                    desc: "Move the probability ratio and the advantage; see where the gradient switches off." }
+- { name: domainrand, ch: p15_sim_to_real,          title: "Domain randomization: is reality inside?",   desc: "Train across a range of simulated friction and motor strength; see whether the real robot falls inside." }
+- { name: klreg,      ch: p17_llms_as_policies,     title: "The KL-regularized optimum",                 desc: "π* ∝ π_ref · exp(r / β): slide β and watch reward tilt the reference model’s answer distribution." }
+- { name: bt,         ch: p18_preferences,          title: "Bradley–Terry and DPO’s implicit reward",    desc: "Reward gaps to preference probabilities, and the DPO loss on one chosen/rejected pair." }
+- { name: grpo,       ch: p19_grpo_reasoning,       title: "One GRPO group, normalised",                 desc: "Score eight sampled answers; see GRPO, Dr. GRPO and RLOO advantages side by side." }
+- { name: bitsearch,  ch: p20_rl_and_vision,        title: "An RL agent picks bit-widths for a CNN",     desc: "A REINFORCE agent chooses per-layer precision under a size budget — HAQ in miniature." }
+- { name: seeds,      ch: p21_putting_it_to_work,   title: "How many seeds?",                            desc: "Draw runs of two algorithms; compare mean, median and IQM with bootstrap intervals." }

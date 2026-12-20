@@ -1,0 +1,55 @@
+name: Check site
+
+# Builds the site and runs the lab, index and structure checks on every push and pull request.
+# GitHub Pages still builds and publishes the site from the branch.
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      LC_ALL: C.UTF-8
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.2"
+          bundler-cache: true
+
+      - name: Build with Jekyll
+        run: bundle exec jekyll build --baseurl "/reinforcement-learning"
+        env:
+          JEKYLL_ENV: production
+
+      - name: Lab arithmetic agrees with the chapters
+        run: node tools/test_labs.js
+
+      - name: Search index and llms.txt are current
+        run: pip install pyyaml && python3 tools/build_index.py --check
+
+      - name: Structure, links, ids, pathway prerequisite order — and Sources & Further Reading is the last page
+        run: python3 tools/check_site.py
+
+  snippets:
+    # Re-runs every executable Python block and reports blocks whose printed output no longer matches.
+    # Library versions can shift details (random streams, float formatting), so this job informs rather than blocks.
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Python packages
+        run: pip install numpy gymnasium==1.4.0
+      - name: Code blocks print what the chapters say
+        run: python tools/run_snippets.py --check [0-9]*.md p[0-9]*.md

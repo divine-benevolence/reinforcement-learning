@@ -1,0 +1,19 @@
+{%- comment -%} End of a pathway step: the next stop, and where the field guide revisits this material. {%- endcomment -%}
+{%- assign pfile = page.name | remove: ".md" -%}
+{%- assign st = site.data.pathway.steps | where: "file", pfile | first -%}
+{%- assign nn = st.n | plus: 1 -%}
+{%- assign nx = site.data.pathway.steps | where: "n", nn | first -%}
+<aside class="stepend" aria-label="Where to go next">
+{%- if nx %}
+<a class="se-next" href="{{ nx.file }}.html"><span class="se-k">next on the pathway · step {{ nx.n }}</span><b>{{ nx.short }}</b><span class="se-q">{{ nx.q }}</span></a>
+{%- else %}
+<a class="se-next" href="01_what_rl_is.html"><span class="se-k">pathway complete · now the field guide</span><b>Chapter 1 — What RL Is, and Isn’t</b><span class="se-q">Every chapter from here on is reference material you can now read without surprises.</span></a>
+{%- endif %}
+{%- if st.revise.size > 0 %}
+<div class="se-rev"><span class="se-k">revisit at reference depth in the field guide</span>
+{%- for f in st.revise -%}{%- assign u = "/" | append: f -%}{%- assign it = site.navigation | where: "url", u | first -%}
+<a href="{{ f }}.html"><span class="se-n">Ch{{ it.n }}</span>{{ it.title }}</a>
+{%- endfor -%}
+</div>
+{%- endif %}
+</aside>
