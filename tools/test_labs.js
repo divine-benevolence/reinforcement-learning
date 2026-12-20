@@ -111,6 +111,12 @@ ok('a pure shift is never overtaken', C.passCross(1, 1, 2000) === null);
   near('token-mean: every token 0.5/1100', C.aggWeights(L, A, 'token')[1], 0.5 / 1100, 1e-12);
   near('constant: 0.5/(4·1024)', C.aggWeights(L, A, 'const', 1024)[2], -0.5 / 4096, 1e-12); }
 
+// Chapter 20 — ambiguous boxes: the L2 answer misses both annotations at IoU 0.7
+near('IoU of width 4 vs 2 is 0.5', C.iou1d(4, 2), 0.5, 1e-12);
+near('IoU of width 4 vs 6 is 0.667', C.iou1d(4, 6), 0.6667, 1e-4);
+near('mean IoU of the L2 answer 0.583', (C.iou1d(4, 2) + C.iou1d(4, 6)) / 2, 0.5833, 1e-4);
+near('mean IoU of the wide mode 0.667', (C.iou1d(6, 2) + C.iou1d(6, 6)) / 2, 0.6667, 1e-4);
+
 // Step 20 — toy HAQ: RL bit-width search beats uniform 4-bit at the same budget
 { const opt = C.bitOptimum(4), u4 = C.bitEval([4, 4, 4, 4, 4, 4, 4], 4), r = C.bitSearch(4, 250, 9);
   near('uniform 4-bit accuracy 71.0', u4.acc, 71.0, 0.01);

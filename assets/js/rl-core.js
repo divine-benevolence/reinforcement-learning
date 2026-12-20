@@ -351,6 +351,10 @@
     });
   };
 
+  // Chapter 20: 1-D boxes sharing their left edge — IoU is the ratio of the widths
+  C.iou1d = function (w, g) { return Math.min(w, g) / Math.max(w, g); };
+  C.AMBIG_GT = [2, 6];
+
   // ------------------------------------------------ Step 20: an RL agent picks per-layer bit-widths (a toy HAQ)
   // Layers of a small CNN: parameter count (thousands) and a sensitivity (how much accuracy each lost bit costs).
   C.BIT_LAYERS = [

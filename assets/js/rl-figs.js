@@ -908,6 +908,29 @@
     draw();
   };
 
+  // ============================================================== Ch 20: when the mean box hits nothing
+  F.ambigbox = function (el) {
+    var picks = { l2: [4, 'L2 regression: the mean box'], wide: [6, 'RL on hits: the wide mode'], narrow: [2, 'RL on hits: the narrow mode'] }, mode = 'l2';
+    var c = ctl(el, '<button class="lb" data-m="l2">L2 answer</button><button class="lb" data-m="wide">RL → wide</button><button class="lb" data-m="narrow">RL → narrow</button>');
+    var box = document.createElement('div'); el.insertBefore(box, c);
+    function draw() {
+      var W = 680, H = 220, x0 = 130, u = 60, s = '', w = picks[mode][0];
+      s += p('M' + x0 + ' 20 V180', 'ln2') + t(x0, 200, 'x = 0', 'sm mid');
+      for (var k = 1; k <= 6; k++) s += p('M' + (x0 + k * u) + ' 176 V184', 'ln2') + t(x0 + k * u, 200, String(k), 'sm mid');
+      C.AMBIG_GT.forEach(function (g, i) {
+        var y = 30 + i * 48, v = C.iou1d(w, g), hit = v >= 0.7;
+        s += t(10, y + 16, 'annotation ' + (i + 1), 'h') + r(x0, y, g * u, 22, 'k1', 3) + t(x0 + g * u + 8, y + 16, 'IoU ' + v.toFixed(2) + (hit ? '  ✓ hit' : '  ✗ miss'), 'sm' + (hit ? ' t3' : ' t5'));
+      });
+      s += t(10, 150, 'prediction', 'h') + r(x0, 134, w * u, 22, 'acb', 3) + t(x0 + w * u + 8, 150, picks[mode][1], 'sm acc');
+      box.innerHTML = svg(W, H, s, 'Two annotated boxes and one predicted box');
+      c.querySelectorAll('.lb').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-m') === mode); });
+      var m = (C.iou1d(w, 2) + C.iou1d(w, 6)) / 2, hits = ((C.iou1d(w, 2) >= 0.7) + (C.iou1d(w, 6) >= 0.7)) / 2;
+      note(el, 'Mean IoU ' + m.toFixed(3) + ', hits at IoU ≥ 0.7: ' + Math.round(hits * 100) + '%. ' + (mode === 'l2' ? 'The squared-error optimum is the <b>average</b> of the two annotations — a box that matches neither. The metric never rewards it.' : 'Optimising the metric itself commits to <b>one</b> of the plausible boxes, and is right half the time.'));
+    }
+    c.addEventListener('click', function (e) { var m = e.target.getAttribute('data-m'); if (m) { mode = m; draw(); } });
+    draw();
+  };
+
   // ============================================================== Ch 18: the hands-on recipe
   F.ptrecipe = function (el) {
     var W = 680, H = 240, s = '';
