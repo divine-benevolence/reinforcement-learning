@@ -216,6 +216,7 @@
     {%- endif %}
 
     <footer class="colophon">
+      {% include feedback.html %}
       <p><strong>{{ site.title }}</strong> · Edition of {{ site.edition }} · <a href="{{ site.repo }}" rel="noopener">GitHub</a> · <a href="{{ '/llms.txt' | relative_url }}">llms.txt</a> · <a href="{{ '/sources.html' | relative_url }}">Sources &amp; further reading</a> · <a href="https://divine-benevolence.github.io/" rel="noopener">More guides ↗</a></p>
       <p class="colo-type">Set in Source Serif 4, IBM Plex Sans &amp; IBM Plex Mono. Every runnable Python block (NumPy and Gymnasium) was executed before its output was printed; code that needs a GPU is marked and syntax-checked. Numbers carry a date and a source.</p>
     </footer>
