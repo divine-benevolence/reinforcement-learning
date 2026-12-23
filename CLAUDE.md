@@ -73,3 +73,10 @@ model download start with `# no-run`; they are compiled but not executed.
   blank lines.
 - No LaTeX: the site does not load MathJax (its `$` delimiters garbled prose like "$18"). Write formulas in Unicode
   with `<sub>`/`<sup>` inside equation cards.
+
+## Footer bar and search tags
+
+- `assets/js/footbar.js` adds Star, Bookmark, Share, Cite and the visitor count after the feedback link. The file is the same
+  in every guide: change it everywhere at once.
+- `_includes/seo.html` writes the canonical address, preview card and citation tags. The preview picture is
+  `assets/social.png` (1200 × 630, a screenshot of the home page): retake it after a redesign.
