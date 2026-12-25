@@ -158,7 +158,7 @@ def dqn_update(s, a, r, s2, terminated, gamma=0.99, double=True):
 
 ## The price: data
 
-The Nature DQN trained on 50 million frames per game — about 38 days of continuous play at 60 frames per second — to reach scores a human reaches in minutes or hours. How much interaction an algorithm needs to reach a given level of performance is its <dfn id="c-sample-efficiency">sample efficiency</dfn>, and it is one of the main axes along which RL algorithms are compared. Replay improves it (each transition is reused); the Atari 100k benchmark, which allows only 100,000 agent steps (about two hours of play), exists to measure it. For a simulator, poor sample efficiency costs compute. For a real robot, it costs months and broken hardware — which is why Step 15 trains robots in simulation.
+The Nature DQN trained on 200 million frames per game — about 38 days of continuous play at 60 frames per second — to reach scores a human reaches in minutes or hours. How much interaction an algorithm needs to reach a given level of performance is its <dfn id="c-sample-efficiency">sample efficiency</dfn>, and it is one of the main axes along which RL algorithms are compared. Replay improves it (each transition is reused); the Atari 100k benchmark, which allows only 100,000 agent steps (about two hours of play), exists to measure it. For a simulator, poor sample efficiency costs compute. For a real robot, it costs months and broken hardware — which is why Step 15 trains robots in simulation.
 
 ## The improvements
 
